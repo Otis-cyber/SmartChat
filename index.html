@@ -1,316 +1,376 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sleek Community Hub - AI Bot Edition</title>
+    <title>Sleek Community Hub - Creator Ultra Premium Mega Edition v3</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    
+    <script>
+        // Dynamische Tailwind Engine Configuratie voor Enterprise Dark Mode-ondersteuning
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
     <style>
-        ::-webkit-scrollbar { width: 6px; }
+        /* Systeem Scrollbar Stijlen */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        .dark ::-webkit-scrollbar-thumb { background: #475569; }
-
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 99px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        
+        /* Geavanceerde Cosmetische CSS Keyframes voor de Marktplaats Premium Visuals */
         @keyframes rainbow {
-            0% { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+            0% { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
             20% { color: #f59e0b; }
             40% { color: #10b981; }
             60% { color: #3b82f6; }
             80% { color: #8b5cf6; }
-            100% { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+            100% { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
         }
         .creator-glow { animation: rainbow 4s linear infinite; font-weight: 900 !important; }
-        
+
         @keyframes pulse-border {
-            0%, 100% { border-color: #6366f1; box-shadow: 0 0 5px #6366f1; }
-            50% { border-color: #ec4899; box-shadow: 0 0 15px #ec4899; }
+            0%, 100% { border-color: #6366f1; box-shadow: 0 0 8px #6366f1; }
+            50% { border-color: #ec4899; box-shadow: 0 0 20px #ec4899; }
         }
         .creator-avatar { animation: pulse-border 2s infinite; border-width: 3px !important; }
-
+        
         @keyframes tutorial-pulse {
             0%, 100% { outline: 0px solid #6366f1; outline-offset: 0px; box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
             50% { outline: 4px solid #ec4899; outline-offset: 4px; box-shadow: 0 0 20px 10px rgba(236, 72, 153, 0.4); }
         }
         .tutorial-highlight { animation: tutorial-pulse 1.5s infinite; z-index: 45 !important; }
+        
+        @keyframes gold-shine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .name-gold-animated {
+            background: linear-gradient(90deg, #ffd700, #ffa500, #fff8dc, #ffd700);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gold-shine 2.5s linear infinite;
+            font-weight: 900;
+            text-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+        }
+        
+        @keyframes neon-pulse {
+            0%, 100% { filter: drop-shadow(0 0 2px #3b82f6) drop-shadow(0 0 6px #3b82f6); color: #3b82f6; }
+            50% { filter: drop-shadow(0 0 4px #ec4899) drop-shadow(0 0 12px #ec4899); color: #ec4899; }
+        }
+        .name-neon-pulse {
+            animation: neon-pulse 2s infinite alternate;
+            font-weight: bold;
+        }
+        
+        @keyframes tag-glitch {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-4deg); color: #00ffff; }
+            25% { transform: skew(4deg); color: #ff00ff; }
+            30% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+        .tag-glitch-effect {
+            animation: tag-glitch 1.2s infinite;
+            font-weight: 900;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden transition-colors duration-200">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans h-screen flex overflow-hidden transition-colors duration-300">
 
-    <div id="tutorial-overlay" class="fixed inset-0 bg-black/60 z-50 flex flex-col items-center justify-end md:justify-center p-6 hidden pointer-events-none">
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-2xl max-w-md w-full border border-indigo-500 text-center pointer-events-auto transform transition-all duration-300">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xl">🚀</span>
-                <h3 class="font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wide text-sm">Gids Rondleiding (<span id="tut-step-num">1</span>/4)</h3>
-                <button onclick="stopTutorial()" class="text-xs text-slate-400 hover:text-slate-600">Overslaan</button>
+    <div id="tutorial-overlay" class="fixed inset-0 bg-black/70 z-50 flex flex-col items-center justify-end md:justify-center p-6 hidden pointer-events-none">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-2xl max-w-md w-full border border-indigo-500 text-center pointer-events-auto transform transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-2xl"> 🚀 </span>
+                <h3 class="font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wide text-xs">Gids Rondleiding (<span id="tut-step-num">1</span>/4)</h3>
+                <button onclick="stopTutorial()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">Overslaan</button>
             </div>
-            <p id="tutorial-text" class="text-sm text-slate-600 dark:text-slate-300 mb-4 font-medium">Welkom! Laten we de Hub samen ontdekken.</p>
+            <p id="tutorial-text" class="text-sm text-slate-600 dark:text-slate-300 mb-6 font-medium">Welkom bij de vernieuwde Hub! Laten we snel de belangrijkste functies bekijken.</p>
             <div class="flex justify-between items-center">
-                <div class="flex gap-1" id="tut-dots"></div>
-                <button id="tutorial-next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Volgende →</button>
+                <div class="flex gap-1.5" id="tut-dots"></div>
+                <button id="tutorial-next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-md shadow-indigo-600/20">Volgende →</button>
             </div>
         </div>
     </div>
 
-    <div id="auth-screen" class="fixed inset-0 bg-slate-100 dark:bg-slate-950 flex items-center justify-center z-50">
-        <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl max-w-md w-full border border-slate-200 dark:border-slate-800 mx-4">
-            <div class="flex border-b border-slate-200 dark:border-slate-700 mb-6">
-                <button id="tab-login" class="flex-1 pb-3 text-center font-bold text-indigo-600 border-b-2 border-indigo-600 cursor-pointer">Inloggen</button>
-                <button id="tab-register" class="flex-1 pb-3 text-center font-semibold text-slate-400 hover:text-slate-600 cursor-pointer">Registreren</button>
+    <div id="auth-screen" class="fixed inset-0 bg-slate-100 dark:bg-slate-950 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 backdrop-blur-md">
+            <div class="text-center mb-6">
+                <span class="text-4xl bg-gradient-to-r from-indigo-500 to-pink-500 bg-clip-text text-transparent font-black tracking-tighter">HUB ENGINE v3</span>
+                <h2 class="text-2xl font-black mt-2 text-slate-900 dark:text-white">Toegang tot Platform</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Log in met je account of maak binnen enkele seconden een nieuw profiel aan.</p>
             </div>
-            <h2 id="auth-title" class="text-xl font-bold text-slate-900 dark:text-white mb-4 text-center">Welkom bij de Hub</h2>
+            
+            <button id="btn-login-google" class="w-full flex items-center justify-center gap-3 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold py-3 px-4 rounded-2xl border border-slate-200 dark:border-slate-700 transition cursor-pointer text-xs mb-4 shadow-sm">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/provider/google.svg" class="w-4 h-4">
+                Snel inloggen met Google (Incl. Profielfoto)
+            </button>
+            
+            <div class="relative flex py-2 items-center mb-4">
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+                <span class="flex-shrink mx-4 text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-wider">Of beveiligd via Hub Auth</span>
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+            </div>
+            
             <div class="space-y-4">
                 <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">Gebruikersnaam</label>
-                    <input type="text" id="auth-username" autocomplete="new-password" placeholder="Typ je gebruikersnaam..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 bg-slate-50 dark:bg-slate-800 dark:text-white">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block mb-1">Gebruikersnaam</label>
+                    <input type="text" id="auth-username" placeholder="Bijv: CyberSamurai" class="w-full text-xs px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500 transition text-slate-900 dark:text-white">
                 </div>
                 <div>
-                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">Wachtwoord</label>
-                    <input type="password" id="auth-password" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 bg-slate-50 dark:bg-slate-800 dark:text-white">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block mb-1">Wachtwoord</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" class="w-full text-xs px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500 transition text-slate-900 dark:text-white">
                 </div>
-                <button id="btn-auth-submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl transition cursor-pointer">Inloggen</button>
+                
+                <div class="flex gap-3 pt-2">
+                    <button id="btn-manual-login" class="flex-1 bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold py-3 rounded-2xl transition hover:opacity-90 cursor-pointer shadow-sm">Inloggen</button>
+                    <button id="btn-manual-register" class="flex-1 bg-indigo-600 text-white text-xs font-bold py-3 rounded-2xl transition hover:bg-indigo-700 cursor-pointer shadow-md shadow-indigo-600/10">Registreren</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <div id="app-interface" class="hidden w-full h-full flex">
+    <div id="app-interface" class="hidden w-full h-full flex relative">
         
-        <div id="sb-container" class="w-72 bg-white dark:bg-slate-900 flex flex-col justify-between border-r border-slate-200/80 dark:border-slate-800 shadow-sm h-full z-20">
+        <div id="sb-container" class="fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 w-72 bg-white dark:bg-slate-900 flex flex-col justify-between border-r border-slate-200 dark:border-slate-800 shadow-2xl md:shadow-none h-full z-40 transition-transform duration-300 ease-in-out">
             <div class="overflow-y-auto flex-1">
-                <div class="h-16 border-b border-slate-100 dark:border-slate-800 flex items-center px-6 font-bold text-slate-900 dark:text-white text-lg tracking-tight justify-between">
-                    <span>✨ Community Hub</span>
-                    <button id="noti-toggle-btn" class="relative p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                        🔔<span id="noti-badge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold px-1 rounded-full hidden">0</span>
+                <div class="h-16 border-b border-slate-200 dark:border-slate-800 flex items-center px-6 font-black text-lg tracking-tight justify-between">
+                    <span class="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent"> ✨  Community Hub</span>
+                    <button id="noti-toggle-btn" class="relative p-2 text-slate-500 hover:text-indigo-600 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+                        🔔 <span id="noti-badge" class="absolute top-1 right-1 bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
                     </button>
                 </div>
                 
-                <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex gap-1">
-                    <button id="nav-chat" class="flex-1 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl cursor-pointer text-center">💬 Chat</button>
-                    <button id="nav-spotlight" class="flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl cursor-pointer text-center">🔥 Spotlight</button>
-                    <button id="nav-shop" class="flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl cursor-pointer text-center">🛒 Shop</button>
-                    <button id="nav-settings" class="flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl cursor-pointer text-center">⚙️ Opties</button>
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+                    <button id="nav-chat" class="py-2.5 text-xs font-bold bg-indigo-600 text-white rounded-xl cursor-pointer text-center shadow-md shadow-indigo-600/20"> 💬  Chat</button>
+                    <button id="nav-spotlight" class="py-2.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-center cursor-pointer transition"> 🔥  Feed</button>
+                    <button id="nav-shop" class="py-2.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-center cursor-pointer transition"> 🛒  Shop</button>
+                    <button id="nav-settings" class="py-2.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-center cursor-pointer transition"> ⚙️  Opties</button>
+                    <button id="nav-admin" class="col-span-2 mt-1 py-2 text-xs font-black bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-200 rounded-xl text-center cursor-pointer hidden transition"> 🛠️  Creator Dashboard</button>
                 </div>
 
-                <div id="sidebar-chat-section" class="space-y-4">
-                    <div class="p-4 border-b border-slate-100 dark:border-slate-800">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Groepen</p>
-                        <div class="space-y-2 mb-3 px-2">
-                            <div class="flex gap-1.5">
-                                <input type="text" id="group-input" placeholder="Naam of code..." class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none">
-                                <button id="create-group-btn" class="bg-indigo-600 text-white text-xs px-2 rounded-lg font-bold cursor-pointer">Nieuw</button>
-                                <button id="join-group-btn" class="bg-slate-800 dark:bg-slate-700 text-white text-xs px-2 rounded-lg font-bold cursor-pointer">Join</button>
+                <div id="sidebar-chat-section" class="space-y-4 p-4">
+                    <div id="tutorial-step-groups">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Groepskanalen</p>
+                        <div class="space-y-2 mb-3">
+                            <div class="flex gap-2">
+                                <input type="text" id="group-input" placeholder="Nieuwe groep..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-indigo-500 dark:text-white">
+                                <button id="create-group-btn" class="bg-indigo-600 text-white text-xs px-3 rounded-xl font-bold hover:bg-indigo-700 transition cursor-pointer">Maak</button>
+                            </div>
+                            <div id="invite-box-container" class="flex gap-2 hidden">
+                                <input type="text" id="group-invite-username" placeholder="Gebruiker toevoegen..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-emerald-500 dark:text-white">
+                                <button id="invite-to-group-btn" class="bg-emerald-600 text-white text-xs px-3 rounded-xl font-bold hover:bg-emerald-700 transition cursor-pointer">Nodig</button>
                             </div>
                         </div>
-                        <div id="groups-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+                        <div id="groups-list" class="space-y-1 max-h-44 overflow-y-auto"></div>
                     </div>
-
-                    <div class="p-4 border-b border-slate-100 dark:border-slate-800">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Vrienden</p>
-                        <div class="flex gap-2 mb-3 px-2">
-                            <input type="text" id="friend-input" placeholder="Gebruikersnaam..." class="flex-1 text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white">
-                            <button id="add-friend-btn" class="bg-indigo-600 text-white text-xs px-3 py-1.5 rounded-lg font-bold cursor-pointer">+</button>
+                    
+                    <div class="border-t border-slate-100 dark:border-slate-800 pt-4" id="tutorial-step-friends">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Directe Berichten & Vrienden</p>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="friend-input" placeholder="Zoek op username..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none dark:text-white">
+                            <button id="add-friend-btn" class="bg-slate-900 dark:bg-slate-700 text-white text-xs px-3 rounded-xl font-bold hover:opacity-90 transition cursor-pointer">+</button>
                         </div>
-                        <div id="friends-list" class="space-y-1 max-h-32 overflow-y-auto"></div>
+                        <div id="friends-list" class="space-y-1 max-h-40 overflow-y-auto"></div>
                     </div>
                 </div>
 
                 <div id="sidebar-spotlight-section" class="p-4 hidden">
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Volgend</p>
-                    <div id="following-list" class="text-xs text-slate-500 italic px-2 space-y-1">Je volgt nog niemand.</div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Gevolgde Creators & Leden</p>
+                    <div id="following-list" class="text-xs text-slate-400 italic px-1 space-y-2">Je volgt nog niemand.</div>
                 </div>
 
                 <div id="sidebar-shop-section" class="p-4 hidden">
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Jouw Inventaris</p>
-                    <div id="inventory-list" class="text-xs text-slate-500 italic px-2 space-y-1">Geen items gekocht.</div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Jouw Kluis</p>
+                    <div id="inventory-list" class="text-xs text-slate-400 italic px-1 space-y-1">Geen cosmetische items geactiveerd.</div>
                 </div>
 
                 <div id="sidebar-settings-section" class="p-4 hidden">
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Systeem Status</p>
-                    <div class="text-[11px] text-slate-500 space-y-1 px-2">
-                        <p>🔒 Beveiliging: Actief</p>
-                        <p>🤖 AI Moderatie: Live</p>
-                        <p>⏱️ Chatretentie: 12 Dagen</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Systeem Diagnose</p>
+                    <div class="text-[11px] text-slate-500 space-y-1.5 px-1">
+                        <p> 🔒  Security Architecture: AES-Ready</p>
+                        <p> 🤖  Anti-Spam Filter Rate Limiter: Actief</p>
+                        <p> ⏱️  Database Retentie: Onbeperkt Live</p>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-slate-50 dark:bg-slate-950 p-4 flex flex-col gap-2 border-t border-slate-100 dark:border-slate-800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 overflow-hidden w-full">
-                        <img id="user-avatar" src="" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex-shrink-0 shadow-sm">
+            <div class="bg-slate-50 dark:bg-slate-950 p-4 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 overflow-hidden">
+                    <div class="flex items-center gap-3 overflow-hidden flex-1" id="tutorial-step-profile">
+                        <div id="avatar-container" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-black text-white text-sm shadow-md flex-shrink-0 overflow-hidden">
+                            <span id="avatar-fallback-text">HB</span>
+                        </div>
                         <div class="overflow-hidden flex-1">
-                            <span id="username-display" class="font-bold text-slate-900 dark:text-white text-sm block truncate">Laden...</span>
-                            <span id="role-badge" class="text-[9px] font-black uppercase px-1 rounded inline-block mb-0.5 hidden"></span>
-                            <p class="text-xs text-amber-600 font-semibold flex items-center gap-1">✨ <span id="points-display">0</span> P</p>
+                            <div class="flex items-center gap-1 overflow-hidden">
+                                <span id="title-badge" class="text-[8px] font-black tracking-wide text-indigo-500 dark:text-indigo-400 uppercase border border-indigo-500/30 px-1 rounded hidden flex-shrink-0"></span>
+                                <span id="username-display" class="font-bold text-sm block truncate text-slate-900 dark:text-white">Laden...</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span id="role-badge" class="text-[9px] font-black uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-1.5 rounded-md">Lid</span>
+                                <p class="text-xs text-amber-500 font-bold flex items-center gap-0.5"> ✨ <span id="points-display">0</span></p>
+                            </div>
                         </div>
                     </div>
-                    <button id="btn-logout" class="text-xs text-slate-400 hover:text-red-500 font-medium ml-2 cursor-pointer">Loguit</button>
+                    <button id="btn-logout" class="text-xs text-rose-500 hover:underline font-bold ml-1 cursor-pointer flex-shrink-0">Loguit</button>
                 </div>
+                
+                <button id="mobile-switch-back-btn" class="md:hidden w-full mt-3 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl text-xs font-bold transition hover:opacity-90">
+                    🖥️  Terug naar Desktop Weergave
+                </button>
             </div>
         </div>
 
-        <div class="flex-1 flex flex-col justify-between bg-slate-100 dark:bg-slate-950 h-full relative">
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden backdrop-blur-sm"></div>
+
+        <div class="flex-1 flex flex-col justify-between bg-slate-100 dark:bg-slate-950 h-full relative overflow-hidden">
             
-            <div id="noti-dropdown" class="absolute top-16 left-6 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-2xl p-4 z-40 hidden max-h-80 overflow-y-auto">
-                <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3 border-b pb-1.5 flex justify-between items-center">
-                    <span>🔔 Meldingen</span>
-                    <button id="clear-noti-btn" class="text-[10px] text-slate-400 hover:text-slate-600">Alles wissen</button>
+            <div id="noti-dropdown" class="absolute top-16 left-6 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl p-4 z-50 hidden max-h-80 overflow-y-auto backdrop-blur-md">
+                <h3 class="font-black text-sm mb-3 border-b border-slate-100 dark:border-slate-800 pb-2 flex justify-between items-center text-slate-900 dark:text-white">
+                    <span> 🔔  Inkomende Uitnodigingen</span>
+                    <button id="clear-noti-btn" class="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Wissen</button>
                 </h3>
                 <div id="noti-list" class="space-y-2 text-xs"></div>
             </div>
 
-            <div id="main-view-chat" class="flex-1 flex flex-col justify-between h-full">
-                <div class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-center px-6 shadow-sm">
-                    <div class="flex items-center justify-between w-full">
-                        <div class="flex flex-col">
-                            <span id="current-channel-title" class="text-slate-900 dark:text-white font-bold">📢 algemeen</span>
-                            <span id="group-code-display" class="text-[10px] text-slate-400 font-mono hidden"></span>
-                        </div>
-                        <div id="creator-logs-badge" class="hidden text-xs bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded-lg">👁️ Creator Mode Actief</div>
-                    </div>
-                    <div id="pinned-banner" class="hidden text-[11px] bg-amber-50 border border-amber-200 text-amber-800 px-2 py-0.5 rounded mt-1 flex justify-between items-center">
-                        <span id="pinned-banner-text" class="truncate font-medium">📌 ...</span>
-                        <button id="unpin-btn" class="text-slate-400 hover:text-slate-600 ml-2 font-bold hidden">❌ Unpin</button>
+            <div class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between px-6 shadow-sm z-30">
+                <div class="flex items-center gap-3">
+                    <button id="mobile-menu-btn" class="md:hidden text-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"> 🍔 </button>
+                    <div class="flex flex-col">
+                        <span id="current-channel-title" class="font-black text-slate-900 dark:text-white tracking-wide"> 📢  algemeen</span>
                     </div>
                 </div>
-                <div id="messages-box" class="flex-1 overflow-y-auto p-6 flex flex-col gap-3"></div>
+                
+                <div class="flex items-center gap-3">
+                    <button id="theme-toggle-btn" class="p-2.5 text-xs bg-slate-100 dark:bg-slate-800 rounded-xl font-bold transition hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1">
+                        🌓  <span class="hidden sm:inline">Modus Switch</span>
+                    </button>
+                    <button id="toggle-mobile-view-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/20 flex items-center gap-1">
+                        📱  <span id="mobile-toggle-text">Switch to Mobile</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="pinned-banner" class="hidden text-xs bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 px-6 py-2 flex justify-between items-center z-10 animate-fade-in">
+                <span id="pinned-banner-text" class="truncate font-semibold"> 📌  ...</span>
+                <button id="unpin-btn" class="text-slate-400 hover:text-rose-500 ml-2 font-black hidden transition"> ❌  Unpin</button>
+            </div>
+
+            <div id="main-view-chat" class="flex-1 flex flex-col justify-between h-full overflow-hidden">
+                <div id="messages-box" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4"></div>
                 <div id="typing-indicator" class="px-6 py-1 text-xs italic text-slate-400 min-h-[20px]"></div>
-                <div class="px-6 pb-6">
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 flex items-center shadow-md border border-slate-200 dark:border-slate-800 focus-within:border-indigo-500">
-                        <input type="text" id="chat-input" placeholder="Stuur een bericht of typ een bot command (/hallo, /randomvraag, /dobbel, /munt)..." class="bg-transparent dark:text-white flex-1 outline-none text-slate-800 px-3 text-sm">
-                        <button id="send-btn" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-xl text-sm cursor-pointer">Versturen</button>
+                
+                <div class="px-6 pb-6" id="tutorial-step-chat">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 flex items-center shadow-lg border border-slate-200 dark:border-slate-800 focus-within:border-brand-500 transition">
+                        <input type="text" id="chat-input" placeholder="Stuur een bericht of gebruik assistent via /help..." class="bg-transparent dark:text-white flex-1 outline-none text-slate-800 px-3 text-sm">
+                        <button id="send-btn" class="bg-indigo-600 text-white font-black px-6 py-2.5 rounded-xl text-sm transition hover:bg-indigo-700 cursor-pointer shadow-md shadow-indigo-600/10">Versturen</button>
                     </div>
                 </div>
             </div>
 
-            <div id="main-view-spotlight" class="flex-1 flex flex-col justify-between h-full hidden bg-slate-50 dark:bg-slate-950">
-                <div class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center px-6 shadow-sm justify-between">
-                    <span class="text-slate-900 dark:text-white font-bold flex items-center gap-1.5">🔥 Spotlight Feed</span>
-                    <div class="flex gap-2 text-xs">
-                        <select id="spotlight-sort-pref" class="bg-slate-100 dark:bg-slate-800 dark:text-white px-2 py-1 rounded-lg outline-none">
-                            <option value="score">Top Score</option>
-                            <option value="time">Nieuwste Eerst</option>
-                        </select>
+            <div id="main-view-spotlight" class="flex-1 flex flex-col h-full hidden overflow-hidden">
+                <div class="p-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm z-10">
+                    <div class="max-w-2xl mx-auto w-full">
+                        <h3 class="text-sm font-black mb-2 text-slate-800 dark:text-slate-200 uppercase tracking-wider">Deel iets legendarisch</h3>
+                        <textarea id="spotlight-textarea" placeholder="Wat houdt je vandaag bezig? Plaatsing levert direct +5 Hub Punten op..." class="w-full border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-2xl p-4 text-sm outline-none h-24 resize-none focus:border-indigo-500 transition"></textarea>
+                        <div class="flex justify-end mt-3">
+                            <button id="post-spotlight-btn" class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-2.5 rounded-xl text-xs font-black shadow-lg cursor-pointer hover:opacity-90 transition">Plaats op Community Feed</button>
+                        </div>
                     </div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-                    <div class="flex gap-3">
-                        <textarea id="spotlight-textarea" placeholder="Deel iets cools met de community... (+5 punten)" class="flex-1 border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-xl p-3 text-sm outline-none h-20 resize-none focus:border-indigo-500"></textarea>
-                    </div>
-                    <div class="flex justify-end mt-2">
-                        <button id="post-spotlight-btn" class="bg-indigo-600 text-white px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:bg-indigo-700">Plaats op Spotlight</button>
-                    </div>
-                </div>
-                <div id="spotlight-feed" class="flex-1 overflow-y-auto p-6 space-y-4 max-w-2xl mx-auto w-full"></div>
+                <div id="spotlight-feed" class="flex-1 overflow-y-auto p-6 space-y-6 max-w-2xl mx-auto w-full"></div>
             </div>
 
-            <div id="main-view-shop" class="flex-1 flex flex-col h-full hidden bg-slate-50 dark:bg-slate-950 p-6 overflow-y-auto">
+            <div id="main-view-shop" class="flex-1 flex flex-col h-full hidden overflow-y-auto p-6">
                 <div class="max-w-4xl mx-auto w-full space-y-6">
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">🛒 De Hub Marktplaats</h2>
-                        <p class="text-xs text-slate-500 mb-4">Geef je verdiende punten uit aan cosmetische upgrades.</p>
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-3xl text-white shadow-xl flex flex-col justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-black mb-1"> 🛒  De Cosmetische Marktplaats</h2>
+                            <p class="text-xs opacity-90">Verzilver je opgebouwde activiteitspunten voor geanimeerde namen, unieke statustags lenses en elite titels.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md p-3 rounded-xl border border-white/10 text-xs flex justify-between items-center self-start">
+                            <span>Jouw saldo op dit moment: <strong class="font-black" id="shop-points-display">0</strong> Hub Punten</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-sm mb-4 text-slate-800 dark:text-slate-200 uppercase tracking-wider">Beschikbare Upgrades</h3>
                         <div id="shop-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
                     </div>
                 </div>
             </div>
 
-            <div id="main-view-settings" class="flex-1 flex flex-col h-full hidden bg-slate-50 dark:bg-slate-950 overflow-y-auto p-6">
+            <div id="main-view-settings" class="flex-1 flex flex-col h-full hidden overflow-y-auto p-6">
                 <div class="max-w-2xl mx-auto w-full space-y-6">
-                    
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">⚙️ Interface Voorkeuren</h2>
-                        <div class="flex items-center justify-between border-t pt-3">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <h2 class="text-lg font-black text-slate-900 dark:text-white"> ⚙️  Accountbeheer & Instellingen</h2>
+                        <div class="space-y-4 border-t border-slate-100 dark:border-slate-800 pt-4">
                             <div>
-                                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Thema Modus</p>
-                                <p class="text-xs text-slate-400">Schakel tussen lichte en donkere interface.</p>
-                            </div>
-                            <button id="theme-toggle-btn" class="bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold px-4 py-2 rounded-xl">Licht Modus</button>
-                        </div>
-                        <div class="flex items-center justify-between border-t pt-3">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Interactieve Gids</p>
-                                <p class="text-xs text-slate-400">Herstart de interactieve tutorial handleiding.</p>
-                            </div>
-                            <button onclick="startTutorial()" class="bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Start Gids</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">👤 Accountbeheer</h2>
-                        <div class="space-y-3 border-t pt-3">
-                            <div>
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Gebruikersnaam Wijzigen</label>
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Gebruikersnaam Aanpassen</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="settings-username-input" class="flex-1 text-xs px-3 py-2 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none">
-                                    <button id="save-username-btn" class="bg-indigo-600 text-white text-xs px-4 rounded-xl font-bold cursor-pointer">Bijwerken</button>
+                                    <input type="text" id="settings-username-input" class="flex-1 text-xs px-4 py-2.5 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <button id="save-username-btn" class="bg-indigo-600 text-white text-xs px-5 rounded-xl font-bold cursor-pointer transition hover:bg-indigo-700">Bijwerken</button>
                                 </div>
                             </div>
                             <div>
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Nieuw Wachtwoord</label>
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Custom Avatar Zaadje (DiceBear)</label>
                                 <div class="flex gap-2">
-                                    <input type="password" id="settings-password-input" placeholder="••••••••" class="flex-1 text-xs px-3 py-2 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none">
-                                    <button id="save-password-btn" class="bg-indigo-600 text-white text-xs px-4 rounded-xl font-bold cursor-pointer">Wijzig</button>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Avatar Aanpassen (DiceBear Seed)</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="settings-avatar-input" placeholder="Bijv. 'Gamer44' of 'Pikachu'" class="flex-1 text-xs px-3 py-2 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none">
-                                    <button id="save-avatar-btn" class="bg-indigo-600 text-white text-xs px-4 rounded-xl font-bold cursor-pointer">Kies Avatar</button>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Custom Status Tag</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="custom-tag-input" placeholder="Bijv. 'Aan het gamen...'" class="flex-1 text-xs px-3 py-2 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none">
-                                    <button id="save-tag-btn" class="bg-indigo-600 text-white text-xs px-4 rounded-xl font-bold cursor-pointer">Opslaan</button>
+                                    <input type="text" id="settings-avatar-input" placeholder="Bijv. Gamer99" class="flex-1 text-xs px-4 py-2.5 border dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 dark:text-white outline-none focus:border-indigo-500">
+                                    <button id="save-avatar-btn" class="bg-indigo-600 text-white text-xs px-5 rounded-xl font-bold cursor-pointer transition hover:bg-indigo-700">Genereer</button>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">🔥 Spotlight Voorkeuren</h2>
-                        <div class="flex items-center justify-between border-t pt-3">
+            <div id="main-view-admin" class="flex-1 flex flex-col h-full hidden overflow-y-auto p-6">
+                <div class="max-w-5xl mx-auto w-full space-y-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-rose-500/30 shadow-xl">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                             <div>
-                                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Vrienden Filter</p>
-                                <p class="text-xs text-slate-400">Geef berichten van vrienden extra prioriteit in je feed.</p>
+                                <h2 class="text-xl font-black text-rose-600 dark:text-rose-400 flex items-center gap-2"> 🛠️  Master Creator Dashboard</h2>
+                                <p class="text-xs text-slate-400 mt-0.5">Beheer live de status van communityleden en wijs handmatig cosmetische privileges of restricties toe.</p>
                             </div>
-                            <input type="checkbox" id="settings-spotlight-friends-first" class="w-4 h-4 text-indigo-600 rounded">
                         </div>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-indigo-900 to-slate-900 p-6 rounded-2xl text-white shadow-xl border border-indigo-950 relative overflow-hidden">
-                        <div class="relative z-10">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="text-2xl">⭐</span>
-                                <h2 class="text-lg font-black tracking-wide">Premium Modus Status</h2>
-                            </div>
-                            <p class="text-xs text-indigo-200 leading-relaxed mb-4 max-w-xl">
-                                Activeer Premium Modus om de grenzen van de hub te verleggen.
-                            </p>
-
-                            <div id="premium-status-box" class="bg-white/10 p-4 rounded-xl border border-white/10 flex items-center justify-between mb-4">
-                                <div class="text-xs">
-                                    <p>Status: <span id="premium-active-label" class="font-bold text-rose-400">Inactief</span></p>
-                                </div>
-                                <div id="premium-activation-form" class="flex gap-2">
-                                    <input type="text" id="premium-code-input" placeholder="Voer activatiecode in..." class="text-xs text-slate-900 px-3 py-1.5 rounded-lg bg-white outline-none">
-                                    <button id="activate-premium-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer transition">Activeren</button>
-                                </div>
-                            </div>
-
-                            <div class="border-t border-white/10 pt-4">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2 flex items-center gap-1.5">🤖 Premium Sleutelbewaarder</h3>
-                                <div class="bg-slate-950/50 p-4 rounded-xl border border-white/5 text-xs space-y-3">
-                                    <p class="text-slate-300 leading-relaxed">Vraag hieronder de activatiecode aan de agent.</p>
-                                    <div id="agent-response" class="p-3 bg-indigo-950/60 rounded-lg text-indigo-200 border border-indigo-800/40 italic hidden w-full break-words"></div>
-                                    <button id="ask-agent-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-lg transition cursor-pointer">Vraag Code Aan Agent ✨</button>
-                                </div>
-                            </div>
+                        
+                        <div class="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-400 font-bold uppercase tracking-wider border-b dark:border-slate-700">
+                                        <th class="p-4">UID / Gebruiker</th>
+                                        <th class="p-4">Status Tag</th>
+                                        <th class="p-4">Kleur / Effect</th>
+                                        <th class="p-4">Punten</th>
+                                        <th class="p-4 text-right">Beheerders Acties</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-table" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                                    <tr><td colspan="5" class="p-4 text-center text-slate-400 italic">Gebruikerslijst synchroniseren met database...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -320,36 +380,39 @@
     </div>
 
     <script>
-        // AUDIO ENGINE
+        // WEB AUDIO SYNTHESIZER ENGINE FOR IMMERSIVE UI SOUNDS
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(type) {
+        function playEngineSound(type) {
             try {
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
                 if (type === 'message') {
-                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.25);
-                } else if (type === 'click') {
-                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-                } else if (type === 'purchase') {
                     osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
-                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.22);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.22);
+                } else if (type === 'click') {
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.002, audioCtx.currentTime + 0.06);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.06);
+                } else if (type === 'alert') {
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
                 }
             } catch(e) {}
         }
 
-        // FIREBASE SETUP
+        // INITIALISEER REALTIME FIREBASE CONNECTOR APPARATUUR
         const firebaseConfig = {
             apiKey: "AIzaSyBlVHpWBUt8ZR1dY4BUPeaZNxyFHLMrgIY",
             authDomain: "chat-52e4f.firebaseapp.com",
@@ -362,50 +425,54 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        // GLOBALS
+        // RUNTIME ARCHITECTUUR STATE VARIABLES
         let currentChannel = 'algemeen';
         let isPrivateChat = false;
-        let userId = localStorage.getItem('chat_userid'); 
-        let userProfile = { username: "Gast", points: 0, equippedColor: "", tag: "", isCreator: false, isPremium: false, inventory: {}, following: {}, avatarSeed: "", darkMode: false, spotlightFriendsPref: false };
-        let currentAuthMode = 'login';
-        let viewMode = 'chat'; 
-        let typingTimeout;
-        let tutorialStep = 0;
+        let userId = null;
+        let userProfile = {
+            username: "Gast", points: 0, equippedColor: "", tag: "", title: "",
+            isCreator: false, inventory: {}, following: {}, avatarSeed: "", 
+            darkMode: true, isBanned: false, avatarUrl: ""
+        };
+        let viewMode = 'chat';
+        let isMobileEnforced = false;
+        let activeTutorialStep = 0;
 
-        // BLACKLIST & RANDOM VRAGEN
-        const swearBlacklist = ['klootzak', 'lul', 'hoer', 'kanker', 'tering', 'tyfus', 'homo', 'slet', 'mongool', 'bitch', 'fuck', 'shit', 'gay', 'wtkkr','kkr', 'kk'];
-        const randomQuestions = [
-            "Als je voor één dag een dier kon zijn, welke zou je kiezen?",
-            "Wat is de slechtste film die je ooit hebt gezien?",
-            "Zou je liever kunnen vliegen of onzichtbaar kunnen worden?",
-            "Wat is je absolute droombaan op dit moment?",
-            "Als je €1.000.000 krijgt maar je mag nooit meer gamen, zou je het doen?",
-            "Wat is het lekkerste eten dat je ooit hebt gehad?"
-        ];
+        // ANTI-SPAM BUCKET EN RATE-LIMITER CONFIGURATIE
+        const antiSpamBucket = {
+            lastMessageTime: 0,
+            messageCountInWindow: 0,
+            windowSizeMs: 4000,
+            maxMessagesPerWindow: 3,
+            isMutedUntil: 0
+        };
 
+        // PLATFORM MODERATIE BLACKLIST ENGINE
+        const nameBlacklist = ['hitler', 'shit', 'kanker', 'hoer', 'lul', 'nazi', 'asshole', 'fuck', 'bitch', 'jood', 'homo', 'neger', 'fag', 'slet'];
+        function validateUsernameInput(name) {
+            const sanitized = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+            return !nameBlacklist.some(badWord => sanitized.includes(badWord));
+        }
+
+        // MARKTPLAATS CATALOGUS ENGINE DEFINITIE
         const shopItems = [
-            { id: 'color_red', name: 'Robijnrode Naam', price: 25, type: 'color', value: '#ef4444' },
-            { id: 'color_green', name: 'Smaragdgroene Naam', price: 25, type: 'color', value: '#10b981' },
-            { id: 'color_purple', name: 'Paarse Amethist Naam', price: 40, type: 'color', value: '#8b5cf6' },
-            { id: 'color_pink', name: 'Neon Roze Naam', price: 50, type: 'color', value: '#ec4899' },
-            { id: 'tag_pro', name: 'PRO Status Badge', price: 100, type: 'tag', value: '🔥 PRO' },
-            { id: 'tag_vip', name: 'VIP Status Badge', price: 250, type: 'tag', value: '👑 VIP' },
-            { id: 'tag_god', name: 'GOD Status Badge', price: 500, type: 'tag', value: '🌌 GOD' }
+            { id: 'color_red', name: 'Robijnrode Gloed', price: 20, type: 'color', value: '#ef4444' },
+            { id: 'color_cyan', name: 'Cyber Neon Cyan', price: 40, type: 'color', value: '#06b6d4' },
+            { id: 'color_gold_anim', name: ' 👑 Geanimeerd Goud (Glans)', price: 150, type: 'special_color', value: 'name-gold-animated' },
+            { id: 'color_neon_pulse', name: ' ⚡ Neon Cyber Pulse', price: 200, type: 'special_color', value: 'name-neon-pulse' },
+            { id: 'tag_god', name: 'GOD Status Badge', price: 300, type: 'tag', value: ' 🌌 GOD' },
+            { id: 'tag_glitch', name: ' 🤖 Matrix Glitch Badge', price: 250, type: 'special_tag', value: 'tag-glitch-effect' },
+            { id: 'title_beast', name: 'Titel: [BEAST]', price: 180, type: 'title', value: ' 👹 BEAST' },
+            { id: 'title_elite', name: 'Titel: [ 💎 ELITE]', price: 350, type: 'title', value: ' 💎 ELITE' }
         ];
 
-        // BIND UI
+        // QUERY SELECTORS EN DOM COUPLING CONNECTIONS
         const authScreen = document.getElementById('auth-screen');
         const appInterface = document.getElementById('app-interface');
-        const tabLogin = document.getElementById('tab-login');
-        const tabRegister = document.getElementById('tab-register');
-        const authTitle = document.getElementById('auth-title');
-        const authUsername = document.getElementById('auth-username');
-        const authPassword = document.getElementById('auth-password');
-        const btnAuthSubmit = document.getElementById('btn-auth-submit');
         const usernameDisplay = document.getElementById('username-display');
+        const titleBadge = document.getElementById('title-badge');
         const roleBadge = document.getElementById('role-badge');
         const pointsDisplay = document.getElementById('points-display');
-        const userAvatar = document.getElementById('user-avatar');
         const messagesBox = document.getElementById('messages-box');
         const chatInput = document.getElementById('chat-input');
         const sendBtn = document.getElementById('send-btn');
@@ -413,715 +480,983 @@
         const notiBadge = document.getElementById('noti-badge');
         const notiDropdown = document.getElementById('noti-dropdown');
         const notiList = document.getElementById('noti-list');
+        const toggleMobileBtn = document.getElementById('toggle-mobile-view-btn');
+        const sidebarContainer = document.getElementById('sb-container');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
-        document.getElementById('nav-chat').addEventListener('click', () => switchView('chat'));
-        document.getElementById('nav-spotlight').addEventListener('click', () => switchView('spotlight'));
-        document.getElementById('nav-shop').addEventListener('click', () => switchView('shop'));
-        document.getElementById('nav-settings').addEventListener('click', () => switchView('settings'));
+        // ROUTING EN VIEW SWAPPER ARCHITECTUUR
+        document.getElementById('nav-chat').addEventListener('click', () => triggerActiveView('chat'));
+        document.getElementById('nav-spotlight').addEventListener('click', () => triggerActiveView('spotlight'));
+        document.getElementById('nav-shop').addEventListener('click', () => triggerActiveView('shop'));
+        document.getElementById('nav-settings').addEventListener('click', () => triggerActiveView('settings'));
+        document.getElementById('nav-admin').addEventListener('click', () => triggerActiveView('admin'));
 
-        function switchView(mode) {
-            playSound('click');
+        function triggerActiveView(mode) {
+            playEngineSound('click');
             viewMode = mode;
-            document.getElementById('main-view-chat').classList.add('hidden');
-            document.getElementById('main-view-spotlight').classList.add('hidden');
-            document.getElementById('main-view-shop').classList.add('hidden');
-            document.getElementById('main-view-settings').classList.add('hidden');
-            document.getElementById('sidebar-chat-section').classList.add('hidden');
-            document.getElementById('sidebar-spotlight-section').classList.add('hidden');
-            document.getElementById('sidebar-shop-section').classList.add('hidden');
-            document.getElementById('sidebar-settings-section').classList.add('hidden');
+            ['chat', 'spotlight', 'shop', 'settings', 'admin'].forEach(m => {
+                const el = document.getElementById(`main-view-${m}`);
+                if(el) el.classList.add('hidden');
+                const sb = document.getElementById(`sidebar-${m}-section`);
+                if(sb) sb.classList.add('hidden');
+            });
+            document.getElementById(`main-view-${mode}`).classList.remove('hidden');
+            const targetSidebar = document.getElementById(`sidebar-${mode}-section`);
+            if(targetSidebar) targetSidebar.classList.remove('hidden');
+            else document.getElementById('sidebar-chat-section').classList.remove('hidden');
 
-            document.getElementById('nav-chat').className = "flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-center cursor-pointer";
-            document.getElementById('nav-spotlight').className = "flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-center cursor-pointer";
-            document.getElementById('nav-shop').className = "flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-center cursor-pointer";
-            document.getElementById('nav-settings').className = "flex-1 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-center cursor-pointer";
+            if (mode === 'spotlight') loadSpotlightFeed();
+            if (mode === 'shop') { renderShopEngine(); renderInventoryEngine(); }
+            if (mode === 'admin') buildMasterAdminDashboard();
+            if(isMobileEnforced) toggleMobileSidebarOverride(false);
+        }
 
-            if (mode === 'chat') {
-                document.getElementById('main-view-chat').classList.remove('hidden');
-                document.getElementById('sidebar-chat-section').classList.remove('hidden');
-                document.getElementById('nav-chat').className = "flex-1 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl text-center cursor-pointer";
-                if(tutorialStep === 1) nextTutorialStep();
-            } else if (mode === 'spotlight') {
-                document.getElementById('main-view-spotlight').classList.remove('hidden');
-                document.getElementById('sidebar-spotlight-section').classList.remove('hidden');
-                document.getElementById('nav-spotlight').className = "flex-1 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl text-center cursor-pointer";
-                loadSpotlightFeed(); loadFollowingList();
-                if(tutorialStep === 2) nextTutorialStep();
-            } else if (mode === 'shop') {
-                document.getElementById('main-view-shop').classList.remove('hidden');
-                document.getElementById('sidebar-shop-section').classList.remove('hidden');
-                document.getElementById('nav-shop').className = "flex-1 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl text-center cursor-pointer";
-                renderShop(); renderInventoryList();
-                if(tutorialStep === 3) nextTutorialStep();
-            } else if (mode === 'settings') {
-                document.getElementById('main-view-settings').classList.remove('hidden');
-                document.getElementById('sidebar-settings-section').classList.remove('hidden');
-                document.getElementById('nav-settings').className = "flex-1 py-2 text-xs font-bold bg-indigo-600 text-white rounded-xl text-center cursor-pointer";
-                updateSettingsUI();
+        // RESPONSIVE INTERFACE & RESPONSIVENESS OVERRIDES
+        function setMobileViewLayout(enforce) {
+            isMobileEnforced = enforce;
+            if (enforce) {
+                sidebarContainer.classList.add('fixed', '-translate-x-full');
+                sidebarContainer.classList.remove('md:relative', 'md:translate-x-0');
+                document.getElementById('mobile-toggle-text').innerText = "Desktop View";
+            } else {
+                sidebarContainer.classList.remove('fixed', '-translate-x-full');
+                sidebarContainer.classList.add('md:relative', 'md:translate-x-0');
+                document.getElementById('mobile-toggle-text').innerText = "Switch to Mobile";
+                sidebarBackdrop.classList.add('hidden');
+            }
+        }
+        toggleMobileBtn.addEventListener('click', () => setMobileViewLayout(!isMobileEnforced));
+        document.getElementById('mobile-switch-back-btn').addEventListener('click', () => setMobileViewLayout(false));
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileSidebarOverride(true));
+        sidebarBackdrop.addEventListener('click', () => toggleMobileSidebarOverride(false));
+
+        function toggleMobileSidebarOverride(open) {
+            if (open) {
+                sidebarContainer.classList.remove('-translate-x-full');
+                sidebarBackdrop.classList.remove('hidden');
+            } else {
+                sidebarContainer.classList.add('-translate-x-full');
+                sidebarBackdrop.classList.add('hidden');
             }
         }
 
-        // THEMA MODUS ENGINE
+        // VISUELE PREFERENCE EN LIGHT/DARK CLASS SWITCH LOGICA
         document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-            const currentDark = document.documentElement.classList.contains('dark');
-            setThemeMode(!currentDark);
-            if(userId) database.ref(`users/${userId}/darkMode`).set(!currentDark);
+            const targetMode = !document.documentElement.classList.contains('dark');
+            executeThemeChange(targetMode);
+            database.ref(`users/${userId}/darkMode`).set(targetMode);
+        });
+        function executeThemeChange(goDark) {
+            if(goDark) document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        // CENTRAL PIPELINE PIPELINE & PROFIEL SYNCHRONISATIE
+        document.getElementById('btn-login-google').addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            firebase.auth().signInWithPopup(provider).then((res) => {
+                const photoUrl = res.user.photoURL || "";
+                syncUserProfileNode(res.user.uid, res.user.displayName || "HubUser", res.user.email, photoUrl);
+            });
         });
 
-        function setThemeMode(goDark) {
-            const btn = document.getElementById('theme-toggle-btn');
-            if(goDark) {
-                document.documentElement.classList.add('dark');
-                btn.innerText = "Donker Modus";
-                btn.className = "bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl border border-slate-700";
-            } else {
-                document.documentElement.classList.remove('dark');
-                btn.innerText = "Licht Modus";
-                btn.className = "bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl";
-            }
-        }
-
-        function generateAutoColor(str) {
-            if(!str) return '#6366f1';
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-            const colors = ['#e11d48', '#d97706', '#059669', '#2563eb', '#7c3aed', '#db2777', '#ea580c'];
-            return colors[Math.abs(hash) % colors.length];
-        }
-
-        tabLogin.addEventListener('click', () => { currentAuthMode = 'login'; authTitle.innerText = "Welkom terug"; btnAuthSubmit.innerText = "Inloggen"; });
-        tabRegister.addEventListener('click', () => { currentAuthMode = 'register'; authTitle.innerText = "Maak een account aan"; btnAuthSubmit.innerText = "Registreren"; });
-
-        btnAuthSubmit.addEventListener('click', function() {
-            const nameInput = authUsername.value.trim();
-            const passwordInput = authPassword.value.trim();
-            if (!nameInput || !passwordInput) return alert("Veld leeg!");
-            const targetId = nameInput.toLowerCase().replace(/[\.\#\$\[\]]/g, "");
-
-            if (targetId === "wotis" && passwordInput === "appie") {
-                const creatorProfile = { username: "wotis", points: 9999, isCreator: true, equippedColor: "rainbow", tag: "⚡ CREATOR", isPremium: false };
-                database.ref('users/wotis').update(creatorProfile).then(() => executeLogin("wotis", creatorProfile));
-                return;
-            }
-
-            const hashedPassword = btoa(passwordInput);
-            const userRef = database.ref(`users/${targetId}`);
-
-            if (currentAuthMode === 'register') {
-                userRef.get().then((snapshot) => {
-                    if (snapshot.exists()) return alert("Naam is bezet.");
-                    const newProfile = { username: nameInput, password: hashedPassword, points: 0, isCreator: false, tag: "", equippedColor: "", isPremium: false, avatarSeed: nameInput, firstTime: true };
-                    userRef.set(newProfile).then(() => executeLogin(targetId, newProfile));
-                });
-            } else {
-                userRef.get().then((snapshot) => {
-                    if (!snapshot.exists()) return alert("Gebruiker bestaat niet.");
-                    const dbUser = snapshot.val();
-                    if (dbUser.password === hashedPassword) executeLogin(targetId, dbUser);
-                    else alert("Onjuist wachtwoord!");
-                });
-            }
+        document.getElementById('btn-manual-register').addEventListener('click', () => {
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if(!username || password.length < 6) return alert("Validatie mislukt. Gegevens niet compleet.");
+            if(!validateUsernameInput(username)) return alert("Gebruikersnaam geweigerd wegens strijd met platformvoorwaarden.");
+            
+            const secureEmail = `${username.toLowerCase().replace(/[^a-z0-9]/g, "")}@hub.local`;
+            firebase.auth().createUserWithEmailAndPassword(secureEmail, password).then((res) => {
+                syncUserProfileNode(res.user.uid, username, secureEmail, "");
+            }).catch(e => alert(e.message));
         });
 
-        function executeLogin(id, profileData) {
-            userId = id;
-            localStorage.setItem('chat_userid', userId);
-            userProfile = Object.assign({}, profileData);
-            authScreen.classList.add('hidden'); appInterface.classList.remove('hidden');
-            authUsername.value = ""; authPassword.value = "";
-            loadUserProfile();
-            if(profileData.firstTime) {
-                database.ref(`users/${userId}/firstTime`).remove();
-                startTutorial();
-            }
-        }
+        document.getElementById('btn-manual-login').addEventListener('click', () => {
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if(!username || !password) return alert("Vul alle invoervelden in.");
+            
+            const secureEmail = `${username.toLowerCase().replace(/[^a-z0-9]/g, "")}@hub.local`;
+            firebase.auth().signInWithEmailAndPassword(secureEmail, password).then((res) => {
+                // Profiel koppelen via auth trigger
+            }).catch(e => alert(e.message));
+        });
 
-        function loadUserProfile() {
-            if (!userId) {
-                authScreen.classList.remove('hidden'); appInterface.classList.add('hidden'); return;
-            }
-            authScreen.classList.add('hidden'); appInterface.classList.remove('hidden');
-
-            database.ref(`users/${userId}`).on('value', (snapshot) => {
-                if (snapshot.exists()) {
-                    const data = snapshot.val();
-                    userProfile.username = data.username || "Gast";
-                    userProfile.isCreator = (userId === 'wotis');
-                    userProfile.tag = userProfile.isCreator ? "⚡ CREATOR" : (data.tag || "");
-                    userProfile.points = data.points || 0;
-                    userProfile.equippedColor = data.equippedColor || "";
-                    userProfile.isPremium = data.isPremium || false;
-                    userProfile.inventory = data.inventory || {};
-                    userProfile.following = data.following || {};
-                    userProfile.avatarSeed = data.avatarSeed || userProfile.username;
-                    userProfile.darkMode = data.darkMode || false;
-                    userProfile.spotlightFriendsPref = data.spotlightFriendsPref || false;
-
-                    usernameDisplay.innerText = userProfile.username;
-                    pointsDisplay.innerText = userProfile.points;
-                    setThemeMode(userProfile.darkMode);
-
-                    if (userProfile.isCreator) {
-                        usernameDisplay.className = "font-black text-sm block truncate creator-glow";
-                        userAvatar.src = "https://api.dicebear.com/7.x/bottts-neutral/svg?seed=OtisGodMode";
-                        userAvatar.className = "w-10 h-10 rounded-xl bg-slate-900 border creator-avatar flex-shrink-0 shadow-sm";
-                        roleBadge.innerText = "⚡ CREATOR";
-                        roleBadge.className = "text-[9px] font-black text-white bg-gradient-to-r from-purple-500 to-pink-500 px-1 rounded inline-block mb-0.5";
-                        roleBadge.classList.remove('hidden');
-                        document.getElementById('creator-logs-badge').classList.remove('hidden');
-                    } else {
-                        usernameDisplay.className = "font-bold text-slate-900 dark:text-white text-sm block truncate";
-                        usernameDisplay.style.color = userProfile.isPremium ? '#d97706' : (userProfile.equippedColor || 'inherit');
-                        userAvatar.src = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(userProfile.avatarSeed)}`;
-                        userAvatar.className = "w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex-shrink-0 shadow-sm";
-                        
-                        if (userProfile.isPremium) {
-                            roleBadge.innerText = "💎 PREMIUM";
-                            roleBadge.className = "text-[9px] font-black text-slate-950 bg-amber-400 px-1 rounded inline-block mb-0.5 shadow-sm animate-pulse";
-                            roleBadge.classList.remove('hidden');
-                        } else if (userProfile.tag) {
-                            roleBadge.innerText = userProfile.tag;
-                            roleBadge.className = "text-[9px] font-bold text-slate-600 bg-slate-200 dark:bg-slate-700 dark:text-slate-300 px-1 rounded inline-block mb-0.5";
-                            roleBadge.classList.remove('hidden');
-                        } else {
-                            roleBadge.classList.add('hidden');
+        firebase.auth().onAuthStateChanged((user) => {
+            if (user) {
+                userId = user.uid;
+                database.ref(`users/${userId}`).on('value', (snapshot) => {
+                    if (snapshot.exists()) {
+                        userProfile = snapshot.val();
+                        if (userProfile.isBanned) {
+                            alert("Toegang geblokkeerd. Dit account is permanent verbannen.");
+                            firebase.auth().signOut();
+                            location.reload();
+                            return;
                         }
-                        document.getElementById('creator-logs-badge').classList.add('hidden');
+                        updateUserInterfaceDOMElements();
+                    } else {
+                        // Afhandeling voor Google Logins die nieuw zijn op het platform
+                        syncUserProfileNode(user.uid, user.displayName || "HubUser", user.email || "", user.photoURL || "");
                     }
-                    if(viewMode === 'settings') updateSettingsUI();
-                    if(viewMode === 'shop') { renderShop(); renderInventoryList(); }
-                    if(viewMode === 'spotlight') { loadSpotlightFeed(); }
+                });
+                bootRealtimeDataListeners();
+            } else {
+                authScreen.classList.remove('hidden');
+                appInterface.classList.add('hidden');
+            }
+        });
+
+        function syncUserProfileNode(uid, fallbackName, email, googlePhotoUrl) {
+            database.ref(`users/${uid}`).get().then((snap) => {
+                if (!snap.exists()) {
+                    // CONFIGURATIE VOOR JOUW CREATOR-ACCOUNT
+                    const isCreatorAccount = email.includes('creator') || fallbackName.toLowerCase().includes('admin') || fallbackName === "MasterCreator";
+                    const initialPayload = {
+                        username: fallbackName, points: isCreatorAccount ? 99999 : 50, equippedColor: isCreatorAccount ? "name-gold-animated" : "", tag: isCreatorAccount ? "🛸 CREATOR" : "", title: isCreatorAccount ? "👑 OWNER" : "",
+                        isCreator: isCreatorAccount, inventory: {}, following: {},
+                        avatarSeed: fallbackName, darkMode: true, isBanned: false,
+                        avatarUrl: googlePhotoUrl || ""
+                    };
+                    database.ref(`users/${uid}`).set(initialPayload);
+                } else if (googlePhotoUrl) {
+                    database.ref(`users/${uid}/avatarUrl`).set(googlePhotoUrl);
                 }
             });
-
-            listenToGroups(); listenToFriends(); listenToNotifications(); listenToPinnedMessage();
-            switchChannel('algemeen', false, 'algemeen');
         }
 
-        // SETTINGS HANDLERS
-        function updateSettingsUI() {
-            const label = document.getElementById('premium-active-label');
-            const form = document.getElementById('premium-activation-form');
-            if(userProfile.isPremium) {
-                label.innerText = "Actief ✓"; label.className = "font-black text-amber-400 uppercase tracking-wider";
-                form.classList.add('hidden');
-            } else {
-                label.innerText = "Inactief"; label.className = "font-bold text-rose-400";
-                form.classList.remove('hidden');
-            }
+        // UPDATE DE VOLLEDIGE CLIENT INTERFACE MET GEBRUIKERSPROFIEL GEGEVENS
+        function updateUserInterfaceDOMElements() {
+            authScreen.classList.add('hidden');
+            appInterface.classList.remove('hidden');
+            
+            usernameDisplay.innerText = userProfile.username;
+            pointsDisplay.innerText = userProfile.points;
+            document.getElementById('shop-points-display').innerText = userProfile.points;
             document.getElementById('settings-username-input').value = userProfile.username;
             document.getElementById('settings-avatar-input').value = userProfile.avatarSeed || "";
-            document.getElementById('custom-tag-input').value = userProfile.tag || "";
-            document.getElementById('settings-spotlight-friends-first').checked = userProfile.spotlightFriendsPref;
-        }
-
-        document.getElementById('save-username-btn').addEventListener('click', () => {
-            const newName = document.getElementById('settings-username-input').value.trim();
-            if(!newName || !userId) return;
-            database.ref(`users/${userId}/username`).set(newName).then(() => alert("Gebruikersnaam succesvol bijgewerkt!"));
-        });
-
-        document.getElementById('save-password-btn').addEventListener('click', () => {
-            const newPass = document.getElementById('settings-password-input').value.trim();
-            if(!newPass || !userId) return alert("Wachtwoord mag niet leeg zijn.");
-            database.ref(`users/${userId}/password`).set(btoa(newPass)).then(() => {
-                document.getElementById('settings-password-input').value = "";
-                alert("Wachtwoord succesvol gewijzigd!");
-            });
-        });
-
-        document.getElementById('save-avatar-btn').addEventListener('click', () => {
-            const newSeed = document.getElementById('settings-avatar-input').value.trim();
-            if(!userId) return;
-            database.ref(`users/${userId}/avatarSeed`).set(newSeed).then(() => alert("Avatar seed opgeslagen!"));
-        });
-
-        document.getElementById('save-tag-btn').addEventListener('click', () => {
-            if(!userId || userProfile.isCreator) return;
-            const newTag = document.getElementById('custom-tag-input').value.trim();
-            database.ref(`users/${userId}/tag`).set(newTag).then(() => alert("Status bijgewerkt!"));
-        });
-
-        document.getElementById('settings-spotlight-friends-first').addEventListener('change', (e) => {
-            if(userId) database.ref(`users/${userId}/spotlightFriendsPref`).set(e.target.checked);
-        });
-
-        document.getElementById('spotlight-sort-pref').addEventListener('change', () => {
-            if(viewMode === 'spotlight') loadSpotlightFeed();
-        });
-
-        document.getElementById('activate-premium-btn').addEventListener('click', () => {
-            const enteredCode = document.getElementById('premium-code-input').value.trim();
-            if(enteredCode === "PREM-2026-HUB") {
-                database.ref('users').orderByChild('isPremium').equalTo(true).get().then(snap => {
-                    let count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                    if(count >= 10) {
-                        alert("Activatie geweigerd: Alle Premium slots zijn bezet!");
-                    } else {
-                        database.ref(`users/${userId}/isPremium`).set(true).then(() => {
-                            document.getElementById('premium-code-input').value = "";
-                            alert("Premium succesvol geactiveerd! 🎉");
-                        });
-                    }
-                });
-            } else { alert("Ongeldige activatiecode."); }
-        });
-
-        document.getElementById('ask-agent-btn').addEventListener('click', () => {
-            const agentBox = document.getElementById('agent-response');
-            agentBox.classList.remove('hidden');
-            agentBox.innerText = "🤖 Systeemcontrole uitvoeren op databaseretentie...";
-            setTimeout(() => {
-                database.ref('users').orderByChild('isPremium').equalTo(true).get().then(snap => {
-                    let count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                    if(count >= 10) {
-                        agentBox.innerHTML = `🤖 Controle voltooid. Alle Premium slots zijn bezet (${count}/10).`;
-                    } else {
-                        agentBox.innerHTML = `🤖 Slots vrij (${count}/10). Code: <span class='bg-slate-900 text-amber-400 px-2 py-0.5 rounded font-mono font-bold select-all'>PREM-2026-HUB</span>`;
-                    }
-                });
-            }, 1200);
-        });
-
-        // SHOP / MARKTPLAATS ENGINE
-        function renderShop() {
-            const grid = document.getElementById('shop-items-grid');
-            grid.innerHTML = "";
-            shopItems.forEach(item => {
-                const ownsItem = userProfile.inventory && userProfile.inventory[item.id];
-                const card = document.createElement('div');
-                card.className = "p-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center";
-                
-                let actionBtn = '';
-                if(ownsItem) {
-                    const isEquipped = (item.type === 'color' && userProfile.equippedColor === item.value) || (item.type === 'tag' && userProfile.tag === item.value);
-                    actionBtn = `<button onclick="equipItem('${item.id}')" class="text-xs px-3 py-1.5 rounded-lg font-bold ${isEquipped ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}">${isEquipped ? 'Actief' : 'Aanzetten'}</button>`;
-                } else {
-                    const canAfford = userProfile.points >= item.price;
-                    actionBtn = `<button onclick="buyItem('${item.id}', ${item.price})" ${!canAfford ? 'disabled' : ''} class="text-xs px-3 py-1.5 rounded-lg font-bold ${canAfford ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'}">Koop (${item.price} P)</button>`;
-                }
-
-                card.innerHTML = `<div><p class="font-bold text-sm text-slate-900 dark:text-white">${item.name}</p><p class="text-[11px] text-slate-400 font-mono">Cost: ${item.price} P</p></div><div>${actionBtn}</div>`;
-                grid.appendChild(card);
-            });
-        }
-
-        function buyItem(itemId, price) {
-            if(userProfile.points < price || !userId) return alert("Onvoldoende punten!");
-            playSound('purchase');
-            database.ref(`users/${userId}/points`).set(userProfile.points - price);
-            database.ref(`users/${userId}/inventory/${itemId}`).set(true).then(() => renderShop());
-        }
-
-        function equipItem(itemId) {
-            const item = shopItems.find(i => i.id === itemId); if(!item || !userId) return;
-            playSound('click');
-            if(item.type === 'color') {
-                database.ref(`users/${userId}/equippedColor`).set(userProfile.equippedColor === item.value ? "" : item.value);
-            } else if(item.type === 'tag') {
-                database.ref(`users/${userId}/tag`).set(userProfile.tag === item.value ? "" : item.value);
+            
+            // Avatar Rendering Engine (Google Photo of DiceBear fallback)
+            const avContainer = document.getElementById('avatar-container');
+            if (userProfile.avatarUrl) {
+                avContainer.innerHTML = `<img src="${userProfile.avatarUrl}" class="w-full h-full object-cover rounded-xl">`;
+            } else {
+                const seed = userProfile.avatarSeed || userProfile.username;
+                avContainer.innerHTML = `<img src="https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(seed)}" class="w-full h-full object-cover rounded-xl">`;
             }
-        }
 
-        function renderInventoryList() {
-            const invList = document.getElementById('inventory-list'); invList.innerHTML = ""; let itemsCount = 0;
-            shopItems.forEach(item => {
-                if(userProfile.inventory && userProfile.inventory[item.id]) {
-                    itemsCount++; const p = document.createElement('p');
-                    p.className = "bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 p-1 rounded text-slate-700 dark:text-slate-300";
-                    p.innerText = `📦 ${item.name}`; invList.appendChild(p);
+            // Cosmetische Overrides & Premium klassen toepassen op basis van aankopen
+            usernameDisplay.className = "font-bold text-sm block truncate text-slate-900 dark:text-white";
+            usernameDisplay.style.color = "";
+            avContainer.className = "w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-black text-white text-sm shadow-md flex-shrink-0 overflow-hidden";
+            
+            if (userProfile.equippedColor) {
+                if (userProfile.equippedColor.startsWith('name-')) {
+                    usernameDisplay.classList.add(userProfile.equippedColor);
+                } else {
+                    usernameDisplay.style.color = userProfile.equippedColor;
                 }
-            });
-            if(itemsCount === 0) invList.innerHTML = '<p class="text-slate-500 italic">Geen upgrades.</p>';
+            }
+
+            if (userProfile.isCreator) {
+                roleBadge.innerText = "CREATOR";
+                roleBadge.className = "text-[9px] font-black uppercase bg-indigo-600 text-white px-1.5 py-0.5 rounded-md tracking-wider";
+                document.getElementById('nav-admin').classList.remove('hidden');
+                avContainer.classList.add('creator-avatar');
+                usernameDisplay.classList.add('creator-glow');
+            } else {
+                roleBadge.innerText = "LID";
+                roleBadge.className = "text-[9px] font-black uppercase bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-1.5 rounded-md";
+                document.getElementById('nav-admin').classList.add('hidden');
+            }
+
+            if (userProfile.title) {
+                titleBadge.innerText = userProfile.title.trim();
+                titleBadge.classList.remove('hidden');
+            } else {
+                titleBadge.classList.add('hidden');
+            }
+
+            executeThemeChange(userProfile.darkMode);
         }
 
-        function checkMessageRetention(timestamp, msgSenderIsPremium) {
-            return ((Date.now() - timestamp) / (1000 * 60 * 60 * 24)) <= (msgSenderIsPremium ? 30 : 12);
+        // LIVESTREAM PIPELINE LISTENERS (REALTIME ENGINE)
+        function bootRealtimeDataListeners() {
+            listenToGroupChannelsEngine();
+            listenToDirectMessagesAndFriendsEngine();
+            listenToGlobalNotificationsEngine();
+            listenToPinnedMessagesEngine();
         }
 
-        // SOCIALS EN GROEPEN LOGICA
-        document.getElementById('add-friend-btn').addEventListener('click', () => {
-            const targetName = document.getElementById('friend-input').value.trim();
-            const friendId = targetName.toLowerCase().replace(/[\.\#\$\[\]]/g, "");
-            if (!targetName || friendId === userId || !userProfile.username) return;
-            database.ref(`notifications/${friendId}`).push({ type: 'friend_request', senderId: userId, senderName: userProfile.username, timestamp: Date.now() }).then(() => { document.getElementById('friend-input').value = ""; alert("Aanvraag gestuurd!"); });
-        });
-
-        window.acceptFriend = function(notiId, fId, fName) {
-            if(!userId || !userProfile.username) return;
-            database.ref(`users/${userId}/friends/${fId}`).set(fName).then(() => {
-                database.ref(`users/${fId}/friends/${userId}`).set(userProfile.username);
-                database.ref(`notifications/${userId}/${notiId}`).remove();
-            });
-        };
-
-        function listenToFriends() {
-            if(!userId) return;
-            database.ref(`users/${userId}/friends`).on('value', (snapshot) => {
-                const list = document.getElementById('friends-list'); list.innerHTML = "";
-                if (snapshot.exists()) {
-                    Object.entries(snapshot.val()).forEach(([fId, fName]) => {
-                        const btn = document.createElement('button'); btn.id = `chan-${fId}`;
-                        btn.className = "w-full flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 cursor-pointer";
-                        btn.onclick = () => switchChannel(fId, true, fName);
-                        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="truncate">${fName}</span>`;
-                        list.appendChild(btn);
-                    });
-                } else { list.innerHTML = '<p class="text-slate-400 italic text-xs px-2">Geen vrienden.</p>'; }
-                highlightActiveChannel();
-            });
-        }
-
-        notiToggleBtn.addEventListener('click', () => notiDropdown.classList.toggle('hidden'));
-        document.getElementById('clear-noti-btn').addEventListener('click', () => { if(userId) database.ref(`notifications/${userId}`).remove(); });
-
-        function listenToNotifications() {
-            if(!userId) return;
-            database.ref(`notifications/${userId}`).on('value', (snapshot) => {
-                notiList.innerHTML = "";
-                if (snapshot.exists()) {
-                    const data = snapshot.val(); notiBadge.innerText = Object.keys(data).length; notiBadge.classList.remove('hidden');
-                    Object.entries(data).forEach(([notiId, noti]) => {
-                        const div = document.createElement('div'); div.className = "p-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-slate-800 dark:text-slate-200 flex flex-col gap-1";
-                        if (noti.type === 'friend_request') {
-                            div.innerHTML = `<span><strong>${noti.senderName}</strong> wil vrienden worden.</span>
-                                <div class="flex gap-1 justify-end">
-                                    <button onclick="acceptFriend('${notiId}', '${noti.senderId}', '${noti.senderName}')" class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded font-bold">Accepteer</button>
-                                    <button onclick="database.ref('notifications/${userId}/${notiId}').remove()" class="bg-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded">Weiger</button>
-                                </div>`;
-                        } else { div.innerHTML = `<span>❤️ <strong>${noti.senderName}</strong> liked je Spotlight!</span>`; }
-                        notiList.appendChild(div);
-                    });
-                } else { notiBadge.classList.add('hidden'); notiList.innerHTML = '<p class="text-slate-400 italic text-center">Geen meldingen.</p>'; }
-            });
-        }
-
+        // REALTIME CHAT MODULE & GROEPSKANALEN PIPELINE
         document.getElementById('create-group-btn').addEventListener('click', () => {
-            const gName = document.getElementById('group-input').value.trim(); if (!gName || !userId) return;
-            const gId = 'group_' + Math.random().toString(36).substring(2, 9);
-            database.ref(`all_groups/${gId}`).set({ name: gName, code: gId, creator: userId });
-            database.ref(`users/${userId}/my_groups/${gId}`).set(gName).then(() => { document.getElementById('group-input').value = ""; switchChannel(gId, false, gName); });
-        });
-
-        document.getElementById('join-group-btn').addEventListener('click', () => {
-            const gCode = document.getElementById('group-input').value.trim(); if (!gCode || !userId) return;
-            database.ref(`all_groups/${gCode}`).get().then((snapshot) => {
-                if (!snapshot.exists()) return alert("Code onjuist.");
-                database.ref(`users/${userId}/my_groups/${gCode}`).set(snapshot.val().name).then(() => { document.getElementById('group-input').value = ""; switchChannel(gCode, false, snapshot.val().name); });
+            const groupName = document.getElementById('group-input').value.trim().toLowerCase().replace(/[^a-z0-9]/g, "-");
+            if (!groupName) return;
+            
+            database.ref(`groups/${groupName}`).get().then((snap) => {
+                if(snap.exists()) return alert("Dit kanaal is al actief geconfigureerd.");
+                const meta = { id: groupName, title: ` 👥  ${groupName}`, isPrivate: false, owner: userId, members: { [userId]: true } };
+                database.ref(`groups/${groupName}`).set(meta).then(() => {
+                    document.getElementById('group-input').value = "";
+                    switchActiveChatChannel(groupName, false);
+                });
             });
         });
 
-        function listenToGroups() {
-            if(!userId) return;
-            database.ref(`users/${userId}/my_groups`).on('value', (snapshot) => {
-                const list = document.getElementById('groups-list');
-                list.innerHTML = `
-                    <button id="chan-algemeen" onclick="switchChannel('algemeen', false, 'algemeen')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 dark:text-slate-400 font-medium flex items-center hover:bg-slate-50 dark:hover:bg-slate-800 text-sm">📢 algemeen</button>
-                    <button id="chan-gaming" onclick="switchChannel('gaming', false, 'gaming')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 dark:text-slate-400 font-medium flex items-center hover:bg-slate-50 dark:hover:bg-slate-800 text-sm">🎮 gaming</button>
-                `;
+        function listenToGroupChannelsEngine() {
+            database.ref('groups').on('value', (snapshot) => {
+                const targetBox = document.getElementById('groups-list');
+                targetBox.innerHTML = "";
+                
+                // Standaard openbaar hoofdkanaal toevoegen aan de feed
+                const defaultActiveStyle = (currentChannel === 'algemeen' && !isPrivateChat) ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300';
+                targetBox.innerHTML += `<button onclick="switchActiveChatChannel('algemeen', false)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between ${defaultActiveStyle}"><span> 📢  algemeen</span></button>`;
+                
                 if (snapshot.exists()) {
-                    Object.entries(snapshot.val()).forEach(([gId, gName]) => {
-                        const btn = document.createElement('button'); btn.id = `chan-${gId}`;
-                        btn.className = "w-full text-left px-3 py-2 rounded-xl text-slate-600 dark:text-slate-400 font-medium flex items-center text-sm truncate hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer";
-                        btn.innerHTML = `👥 ${gName}`; btn.onclick = () => switchChannel(gId, false, gName); list.appendChild(btn);
+                    snapshot.forEach((child) => {
+                        const g = child.val();
+                        if (g.isPrivate && (!g.members || !g.members[userId])) return;
+                        
+                        const isActive = (currentChannel === g.id && !isPrivateChat);
+                        const styleClass = isActive ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300';
+                        
+                        let deleteBtn = "";
+                        if (g.owner === userId || userProfile.isCreator) {
+                            deleteBtn = `<span onclick="triggerChannelPurge('${g.id}', event)" class="hover:text-rose-400 p-0.5 cursor-pointer"> 🗑️ </span>`;
+                        }
+
+                        targetBox.innerHTML += `
+                            <button onclick="switchActiveChatChannel('${g.id}', false)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between ${styleClass}">
+                                <span class="truncate">${g.title}</span>
+                                <div class="flex items-center gap-1">${deleteBtn}</div>
+                            </button>
+                        `;
                     });
                 }
-                highlightActiveChannel();
             });
         }
 
-        window.switchChannel = function(targetName, isPrivate, displayName = "") {
-            currentChannel = targetName; isPrivateChat = isPrivate;
-            const titleEl = document.getElementById('current-channel-title');
-            const codeDisplay = document.getElementById('group-code-display');
-            if (!isPrivate) {
-                titleEl.innerText = displayName ? `👥 ${displayName}` : `📢 ${targetName}`;
-                if (targetName.startsWith('group_')) { codeDisplay.innerText = `Code: ${targetName}`; codeDisplay.classList.remove('hidden'); }
-                else { codeDisplay.classList.add('hidden'); }
-            } else { codeDisplay.classList.add('hidden'); titleEl.innerText = `💬 Privé met ${displayName}`; }
-            highlightActiveChannel(); listenToMessages(); listenToTyping();
-        };
-
-        function highlightActiveChannel() {
-            document.querySelectorAll('#groups-list button, #friends-list button, #chan-algemeen, #chan-gaming').forEach(el => {
-                el.classList.remove('bg-indigo-50', 'dark:bg-indigo-950/40', 'text-indigo-600', 'dark:text-indigo-400', 'font-bold');
-            });
-            const activeBtn = document.getElementById(`chan-${currentChannel}`);
-            if (activeBtn) activeBtn.classList.add('bg-indigo-50', 'dark:bg-indigo-950/40', 'text-indigo-600', 'dark:text-indigo-400', 'font-bold');
-        }
-
-        function listenToPinnedMessage() {
-            database.ref('pinned_messages').on('value', (snapshot) => {
-                const banner = document.getElementById('pinned-banner'); const textEl = document.getElementById('pinned-banner-text'); const unpinBtn = document.getElementById('unpin-btn');
-                if(snapshot.exists()) {
-                    const pinData = snapshot.val(); textEl.innerText = `📌 [${pinData.author}]: "${pinData.text}"`; banner.classList.remove('hidden');
-                    if(userProfile.isCreator) { unpinBtn.classList.remove('hidden'); unpinBtn.onclick = () => database.ref('pinned_messages').remove(); }
-                    else { unpinBtn.classList.add('hidden'); }
-                } else { banner.classList.add('hidden'); }
-            });
-        }
-
-        // MESSAGES CONTROLLER & AI AGENT CHAT TRIGGER
-        function listenToMessages() {
-            messagesBox.innerHTML = ""; if(!userId) return;
-            let dbPath = isPrivateChat ? `privatemessages/${[userId, currentChannel].sort().join("_dm_")}` : `messages/${currentChannel}`;
-            database.ref(dbPath).off();
-            database.ref(dbPath).on('child_added', (snapshot) => {
-                const msg = snapshot.val(); if (msg && checkMessageRetention(msg.timestamp || Date.now(), msg.isPremiumPost)) renderMessage(msg, snapshot.key, dbPath);
-            });
-        }
-
-        function renderMessage(msg, msgKey, dbPath) {
-            const isMe = msg.senderId === userId; const div = document.createElement('div');
-            const isBot = msg.senderId === 'hub_ai_bot';
+        function switchActiveChatChannel(targetId, isPrivate) {
+            playEngineSound('click');
+            currentChannel = targetId;
+            isPrivateChat = isPrivate;
             
-            div.className = `flex gap-3 max-w-[75%] items-end ${isMe ? 'self-end flex-row-reverse' : 'self-start flex-row'}`;
-            const senderName = msg.username || "Gast";
-            const isAuthorCreator = msg.senderId === 'wotis' || senderName === 'wotis';
+            const titleElement = document.getElementById('current-channel-title');
+            const inviteBox = document.getElementById('invite-box-container');
             
-            let nameColor = isAuthorCreator ? 'inherit' : (msg.userColor || generateAutoColor(senderName));
-            let nameClass = isAuthorCreator ? 'creator-glow font-black' : 'font-bold';
-            let avatarUrl = `https://api.dicebear.com/7.x/${isAuthorCreator ? 'bottts-neutral' : 'adventurer'}/svg?seed=${encodeURIComponent(msg.avatarSeed || senderName)}`;
-            let customBadge = msg.tag ? `<span class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9px] px-1 rounded font-bold">${msg.tag}</span>` : '';
-
-            if (isBot) {
-                nameColor = "#6366f1";
-                nameClass = "font-black tracking-wide text-indigo-500";
-                avatarUrl = "https://api.dicebear.com/7.x/bottts/svg?seed=HubAiModerator";
-                customBadge = `<span class="bg-indigo-600 text-white text-[9px] px-1 rounded font-black">🤖 AI BOT</span>`;
-            }
-
-            // MODERATIE FILTER VISUALS (Onzichtbaar voor anderen)
-            let messageContentHTML = `<p class="break-all leading-relaxed">${msg.text || ""}</p>`;
-            if (msg.inappropriate) {
-                if (userProfile.isCreator) {
-                    messageContentHTML = `<p class="break-all leading-relaxed text-rose-500 font-medium italic">[GEBLOKKEERD VOOR ANDEREN]: ${msg.text}</p>`;
+            if (isPrivate) {
+                titleElement.innerText = ` 🔒  DM: ${targetId}`;
+                inviteBox.classList.add('hidden');
+            } else {
+                titleElement.innerText = ` 👥  ${targetId}`;
+                if (targetId !== 'algemeen') {
+                    inviteBox.classList.remove('hidden');
                 } else {
-                    messageContentHTML = `<p class="break-all leading-relaxed text-slate-400 italic">⚠️ Textbericht is als ongepast gelabeld. Admins kunnen dit nu zien.</p>`;
+                    inviteBox.classList.add('hidden');
+                    titleElement.innerText = ` 📢  algemeen`;
+                }
+            }
+            
+            loadRealtimeMessageStream();
+        }
+
+        function triggerChannelPurge(groupId, event) {
+            event.stopPropagation();
+            if(confirm("Weet je zeker dat je deze chatgroep permanent wilt opheffen?")) {
+                database.ref(`groups/${groupId}`).remove();
+                database.ref(`messages/${groupId}`).remove();
+                switchActiveChatChannel('algemeen', false);
+            }
+        }
+
+        // UITNODIGINGEN VOOR PRIVATE CHANNELS LOGICA
+        document.getElementById('invite-to-group-btn').addEventListener('click', () => {
+            const targetName = document.getElementById('group-invite-username').value.trim();
+            if(!targetName || currentChannel === 'algemeen' || isPrivateChat) return;
+
+            database.ref('users').orderByChild('username').equalTo(targetName).once('value', (snap) => {
+                if (!snap.exists()) return alert("Gebruiker niet gevonden in de database.");
+                
+                let targetUid = null;
+                snap.forEach(c => { targetUid = c.key; });
+                
+                database.ref(`groups/${currentChannel}/isPrivate`).set(true);
+                database.ref(`groups/${currentChannel}/members/${targetUid}`).set(true);
+                database.ref(`groups/${currentChannel}/title`).set(` 🔒  ${currentChannel}`);
+                
+                const metaInvite = { from: userProfile.username, groupId: currentChannel, timestamp: Date.now() };
+                database.ref(`notifications/${targetUid}`).push(metaInvite).then(() => {
+                    alert(`Uitnodiging verzonden naar ${targetName}. Groep is nu beveiligd.`);
+                    document.getElementById('group-invite-username').value = "";
+                });
+            });
+        });
+
+        // REALTIME VRIENDEN ENGINE, VOLGEN EN DIRECTE MESSAGES (DM) ENGINE
+        document.getElementById('add-friend-btn').addEventListener('click', () => {
+            const friendName = document.getElementById('friend-input').value.trim();
+            if(!friendName || friendName === userProfile.username) return;
+
+            database.ref('users').orderByChild('username').equalTo(friendName).once('value', (snap) => {
+                if(!snap.exists()) return alert("Gebruiker niet aangetroffen.");
+                
+                let targetUid = null;
+                snap.forEach(c => { targetUid = c.key; });
+                
+                // Wederzijdse vriendschapsbanden wegschrijven in de realtime database
+                database.ref(`friends/${userId}/${targetUid}`).set({ username: friendName, active: true });
+                database.ref(`friends/${targetUid}/${userId}`).set({ username: userProfile.username, active: true }).then(() => {
+                    alert(`${friendName} toegevoegd aan je contactenlijst!`);
+                    document.getElementById('friend-input').value = "";
+                });
+            });
+        });
+
+        function listenToDirectMessagesAndFriendsEngine() {
+            database.ref(`friends/${userId}`).on('value', (snapshot) => {
+                const fBox = document.getElementById('friends-list');
+                fBox.innerHTML = "";
+                
+                if(snapshot.exists()){
+                    snapshot.forEach(child => {
+                        const f = child.val();
+                        const fUid = child.key;
+                        const dmToken = userId < fUid ? `${userId}_${fUid}` : `${fUid}_${userId}`;
+                        const isActive = (isPrivateChat && currentChannel === dmToken);
+                        const style = isActive ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300';
+                        
+                        fBox.innerHTML += `
+                            <button onclick="switchActiveChatChannel('${dmToken}', true)" class="w-full text-left px-3 py-1.5 rounded-xl text-[11px] font-medium flex items-center justify-between ${style}">
+                                <span class="truncate">👤  ${f.username}</span>
+                                <span class="text-[9px] bg-slate-500/20 px-1 rounded">DM</span>
+                            </button>
+                        `;
+                    });
+                } else {
+                    fBox.innerHTML = `<p class="text-[10px] text-slate-400 italic px-1">Geen actieve vrienden.</p>`;
+                }
+            });
+        }
+
+        // REALTIME STREAM LUISTERAAR VOOR BERICHTEN EN CHAT INTERFACES
+        let currentMessagesRef = null;
+        function loadRealtimeMessageStream() {
+            if(currentMessagesRef) currentMessagesRef.off();
+            messagesBox.innerHTML = "";
+            
+            const dbPath = isPrivateChat ? `private_messages/${currentChannel}` : `messages/${currentChannel}`;
+            currentMessagesRef = database.ref(dbPath).limitToLast(60);
+            
+            currentMessagesRef.on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                renderSingleMessagePayload(msg, snapshot.key);
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+                playEngineSound('message');
+            });
+        }
+
+        function renderSingleMessagePayload(msg, msgKey) {
+            const isMe = msg.uid === userId;
+            const alignClass = isMe ? 'items-end' : 'items-start';
+            const bubbleClass = isMe ? 'bg-indigo-600 text-white rounded-tr-none shadow-md shadow-indigo-600/10' : (msg.uid === 'ai_assistant_bot' ? 'bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-100 rounded-tl-none' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none');
+            
+            let nameStyle = "";
+            if (msg.metaColor) {
+                if (msg.metaColor.startsWith('name-')) {
+                    nameStyle = `class="${msg.metaColor}"`;
+                } else {
+                    nameStyle = `style="color: ${msg.metaColor}"`;
                 }
             }
 
-            let creatorControls = '';
-            if (userProfile.isCreator && !isBot) {
-                creatorControls = `<button onclick="database.ref('${dbPath}/${msgKey}').remove(); this.parentElement.parentElement.parentElement.remove()" class="text-rose-400 text-[10px] ml-1">❌</button>
-                    <button onclick="database.ref('pinned_messages').set({text: '${msg.text.replace(/'/g, "\\'")}', author: '${senderName}'})" class="text-amber-400 text-[10px] ml-1">📌</button>`;
-            }
+            let badgeHtml = "";
+            if (msg.metaTitle) badgeHtml += `<span class="text-[8px] font-black uppercase border border-indigo-400/40 text-indigo-400 px-1 rounded">${msg.metaTitle}</span>`;
+            if (msg.metaTag) badgeHtml += `<span class="text-[8px] font-bold text-pink-500 bg-pink-500/10 px-1 rounded ${msg.metaTagClass || ''}">${msg.metaTag}</span>`;
 
-            div.innerHTML = `
-                <img src="${avatarUrl}" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border ${isAuthorCreator ? 'creator-avatar' : ''}">
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mb-0.5 px-1 ${isMe ? 'justify-end' : 'justify-start'}">
-                        <span class="${nameClass}" style="color: ${nameColor}">${senderName}</span>
-                        ${customBadge}
-                        ${creatorControls}
+            let pinBtn = userProfile.isCreator ? `<button onclick="triggerMessagePin('${msgKey}', '${msg.text.replace(/'/g, "\\'")}')" class="text-[10px] text-slate-400 hover:text-amber-500 ml-2">📌</button>` : "";
+            let purgeBtn = (userProfile.isCreator || isMe) ? `<button onclick="triggerMessagePurge('${msgKey}')" class="text-[10px] text-slate-400 hover:text-rose-500 ml-1">🗑️</button>` : "";
+
+            const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            // Ingebouwde profielfoto ondersteuning voor berichten
+            const customAvatarHtml = msg.avatarUrl 
+                ? `<img src="${msg.avatarUrl}" class="w-6 h-6 object-cover rounded-md flex-shrink-0">`
+                : `<img src="https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(msg.avatarSeed || msg.sender)}" class="w-6 h-6 object-cover rounded-md flex-shrink-0">`;
+
+            messagesBox.innerHTML += `
+                <div class="flex flex-col ${alignClass} max-w-[85%] ${isMe ? 'self-end' : 'self-start'} animate-fade-in">
+                    <div class="flex items-center gap-1.5 mb-1 text-[10px] text-slate-400 font-semibold">
+                        ${customAvatarHtml}
+                        <span ${nameStyle}>${msg.sender}</span>
+                        ${badgeHtml}
+                        <span>• ${timeStr}</span>
+                        ${pinBtn} ${purgeBtn}
                     </div>
-                    <div class="p-3 rounded-2xl text-sm border shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none border-indigo-700' : 'bg-white dark:bg-slate-900 dark:text-white rounded-bl-none border-slate-200 dark:border-slate-800'}">
-                        ${messageContentHTML}
+                    <div class="p-3.5 rounded-2xl text-xs font-medium leading-relaxed shadow-sm ${bubbleClass}">
+                        <p class="break-words">${msg.text}</p>
                     </div>
                 </div>
             `;
-            messagesBox.appendChild(div); messagesBox.scrollTop = messagesBox.scrollHeight;
-            if(!isMe) playSound('message');
         }
 
-        function sendMessage() {
-            const text = chatInput.value.trim(); if (!text || !userId) return;
-            chatInput.value = ""; database.ref(`typing/${currentChannel}/${userId}`).remove();
-            let dbPath = isPrivateChat ? `privatemessages/${[userId, currentChannel].sort().join("_dm_")}` : `messages/${currentChannel}`;
-            
-            // AI Filter check vóór verzenden
-            let containsSwear = false;
-            const lowerText = text.toLowerCase();
-            swearBlacklist.forEach(word => { if(lowerText.includes(word)) containsSwear = true; });
+        // BERICHT VERZENDEN EN GEAVANCEERDE ANTI-SPAM ENGINE PIPELINE
+        function triggerMessageTransmission() {
+            const rawText = chatInput.value.trim();
+            if (!rawText) return;
 
-            const newMsgRef = database.ref(dbPath).push();
-            newMsgRef.set({
-                senderId: userId, username: userProfile.username, text: text, avatarSeed: userProfile.avatarSeed,
-                userColor: userProfile.isPremium ? '#d97706' : (userProfile.equippedColor || ""),
-                tag: userProfile.isPremium ? "💎 PREMIUM" : (userProfile.tag || ""),
-                isPremiumPost: userProfile.isPremium, timestamp: Date.now(),
-                inappropriate: containsSwear
-            });
-
-            database.ref(`users/${userId}/points`).set((userProfile.points || 0) + 1);
-
-            // Trigger AI Bot Commands indien het begint met een /
-            if (text.startsWith('/') && !containsSwear) {
-                handleBotCommands(text, dbPath);
+            // ANTI-SPAM LOGICA CONTROLE
+            const now = Date.now();
+            if (now < antiSpamBucket.isMutedUntil) {
+                const secondsLeft = Math.ceil((antiSpamBucket.isMutedUntil - now) / 1000);
+                sendAiMessageBackToChat(`Je praat te snel! Anti-spam filter actief. Wacht nog ${secondsLeft} seconden.`);
+                return;
             }
-        }
 
-        // AI BOT COMMANDS INTERACTIE SYSTEEM
-        function handleBotCommands(commandText, dbPath) {
-            const cleanCommand = commandText.toLowerCase().trim();
-            let botReply = "";
-
-            if (cleanCommand === '/hallo') {
-                botReply = `Hey ${userProfile.username}! Ik ben de ingebouwde AI Hub assistent. Hoe gaat het met je vandaag? 👋`;
-            } else if (cleanCommand === '/randomvraag') {
-                const randIndex = Math.floor(Math.random() * randomQuestions.length);
-                botReply = `💡 **Random Vraag**: ${randomQuestions[randIndex]}`;
-            } else if (cleanCommand === '/dobbel') {
-                const eyes = Math.floor(Math.random() * 6) + 1;
-                botReply = `🎲 **Dobbelsteen**: Je gooit een **${eyes}**!`;
-            } else if (cleanCommand === '/munt') {
-                const side = Math.random() < 0.5 ? "KOP" : "MUNT";
-                botReply = `🪙 **Muntworp**: Het resultaat is... **${side}**!`;
+            if (now - antiSpamBucket.lastMessageTime < antiSpamBucket.windowSizeMs) {
+                antiSpamBucket.messageCountInWindow++;
+                if (antiSpamBucket.messageCountInWindow >= antiSpamBucket.maxMessagesPerWindow) {
+                    antiSpamBucket.isMutedUntil = now + 8000; // Mute voor 8 seconden
+                    antiSpamBucket.messageCountInWindow = 0;
+                    sendAiMessageBackToChat("⚠️ Systeem waarschuwing: Spam gedetecteerd. Je bent tijdelijk gedempt voor 8 seconden.");
+                    return;
+                }
             } else {
-                botReply = `🤖 Onbekend command. Probeer: \`/hallo\`, \`/randomvraag\`, \`/dobbel\` of \`/munt\`.`;
+                antiSpamBucket.messageCountInWindow = 1;
+            }
+            antiSpamBucket.lastMessageTime = now;
+
+            // CHAT COMMAND ASSISTENT INTEGRATIE
+            if (rawText.startsWith('/')) {
+                executeChatCommandEngine(rawText);
+                chatInput.value = "";
+                return;
             }
 
-            // Schrijf bot antwoord naar chat na een korte delay
-            setTimeout(() => {
-                database.ref(dbPath).push({
-                    senderId: 'hub_ai_bot', username: 'AI Bot Agent', text: botReply, timestamp: Date.now(), inappropriate: false
-                });
-            }, 500);
+            const dbPath = isPrivateChat ? `private_messages/${currentChannel}` : `messages/${currentChannel}`;
+            
+            // Uitgebreide payload voorbereiding
+            let tagClass = "";
+            if (userProfile.tag === '🛸 GLITCH') tagClass = 'tag-glitch-effect';
+
+            const payload = {
+                uid: userId,
+                sender: userProfile.username,
+                text: rawText,
+                timestamp: now,
+                metaColor: userProfile.equippedColor || "",
+                metaTitle: userProfile.title || "",
+                metaTag: userProfile.tag || "",
+                metaTagClass: tagClass,
+                avatarSeed: userProfile.avatarSeed || userProfile.username,
+                avatarUrl: userProfile.avatarUrl || ""
+            };
+
+            database.ref(dbPath).push().then((ref) => {
+                ref.set(payload);
+                chatInput.value = "";
+                // Voeg punten toe voor activiteit
+                database.ref(`users/${userId}/points`).set(userProfile.points + 1);
+            });
         }
 
-        chatInput.addEventListener('input', () => {
-            if(userId && userProfile.username) {
-                database.ref(`typing/${currentChannel}/${userId}`).set(userProfile.username); clearTimeout(typingTimeout);
-                typingTimeout = setTimeout(() => database.ref(`typing/${currentChannel}/${userId}`).remove(), 2000);
+        sendBtn.addEventListener('click', triggerMessageTransmission);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') triggerMessageTransmission(); });
+
+        function triggerMessagePurge(msgKey) {
+            const dbPath = isPrivateChat ? `private_messages/${currentChannel}/${msgKey}` : `messages/${currentChannel}/${msgKey}`;
+            database.ref(dbPath).remove().then(() => loadRealtimeMessageStream());
+        }
+
+        // RECHTSTREEKSE CHAT ASSISTENT DISPATCHER (PRATE LIVE IN CHAT)
+        function sendAiMessageBackToChat(textMessage) {
+            const dbPath = isPrivateChat ? `private_messages/${currentChannel}` : `messages/${currentChannel}`;
+            const aiPayload = {
+                uid: 'ai_assistant_bot',
+                sender: '🤖 Hub AI Assistent',
+                text: textMessage,
+                timestamp: Date.now(),
+                metaColor: '#10b981', // Emerald groen voor AI herkenbaarheid
+                metaTitle: 'ASSISTENT',
+                metaTag: '🤖 SYSTEM',
+                metaTagClass: '',
+                avatarSeed: 'ai-hub-bot',
+                avatarUrl: ''
+            };
+            database.ref(dbPath).push().set(aiPayload);
+        }
+
+        // COMMAND SELECTOR ASSISTENT INTERACTION MODULE (AI PRAAT IN CHAT)
+        function executeChatCommandEngine(cmd) {
+            const segments = cmd.split(" ");
+            const base = segments[0].toLowerCase();
+            
+            if (base === '/help') {
+                sendAiMessageBackToChat("🤖 Beschikbare commands via de chat-engine:\n\n👉 /points - Toon je huidige saldo live\n👉 /clear - Maak het chatscherm leeg\n👉 /roll - Gooi een virtuele dobbelsteen");
+            } else if (base === '/points') {
+                sendAiMessageBackToChat(`🤖 Hallo ${userProfile.username}, je beschikt momenteel over exact ${userProfile.points} Hub Activiteitspunten.`);
+            } else if (base === '/clear') {
+                messagesBox.innerHTML = "";
+                sendAiMessageBackToChat("🤖 Lokale chatweergave succesvol schoongemaakt.");
+            } else if (base === '/roll') {
+                const result = Math.floor(Math.random() * 6) + 1;
+                sendAiMessageBackToChat(`🎲 [DOBBELSTEEN] ${userProfile.username} gooit een dobbelsteen en scoort een: **${result}**!`);
+            } else {
+                sendAiMessageBackToChat("❌ Onbekend commando ingevoerd. Typ `/help` om de actieve opties te zien.");
             }
+        }
+
+        // GEPINDE MESSAGES ENGINE LOGICA
+        function triggerMessagePin(msgKey, textSnippet) {
+            database.ref(`pinned/${currentChannel}`).set({ text: textSnippet, msgKey: msgKey });
+        }
+
+        function listenToPinnedMessagesEngine() {
+            database.ref('pinned').on('value', (snapshot) => {
+                const banner = document.getElementById('pinned-banner');
+                const bannerText = document.getElementById('pinned-banner-text');
+                const unpinBtn = document.getElementById('unpin-btn');
+                
+                if (!isPrivateChat && snapshot.hasChild(currentChannel)) {
+                    const pinData = snapshot.child(currentChannel).val();
+                    bannerText.innerText = ` 📌  Gepind: "${pinData.text}"`;
+                    banner.classList.remove('hidden');
+                    if(userProfile.isCreator) unpinBtn.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            });
+        }
+        document.getElementById('unpin-btn').addEventListener('click', () => {
+            if(userProfile.isCreator) database.ref(`pinned/${currentChannel}`).remove();
         });
 
-        function listenToTyping() {
-            database.ref(`typing/${currentChannel}`).on('value', (snapshot) => {
+        // NOTIFICATIE & INBOUND CHAT INVITATIONS PIPELINE
+        function listenToGlobalNotificationsEngine() {
+            database.ref(`notifications/${userId}`).on('value', (snapshot) => {
+                notiList.innerHTML = "";
                 if (snapshot.exists()) {
-                    const typers = Object.entries(snapshot.val()).filter(([id]) => id !== userId).map(([id, name]) => name);
-                    document.getElementById('typing-indicator').innerText = typers.length > 0 ? `${typers.join(', ')} typt...` : "";
-                } else { document.getElementById('typing-indicator').innerText = ""; }
+                    let total = 0;
+                    snapshot.forEach(c => {
+                        total++;
+                        const item = c.val();
+                        notiList.innerHTML += `
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+                                <p><strong>${item.from}</strong> nodigt je uit voor een beveiligde private groep chat genaamd: <strong>${item.groupId}</strong></p>
+                                <div class="flex gap-2 justify-end">
+                                    <button onclick="acceptGroupInvitation('${c.key}', '${item.groupId}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer">Accepteer</button>
+                                    <button onclick="rejectGroupInvitation('${c.key}')" class="bg-slate-300 dark:bg-slate-600 text-slate-800 dark:text-white px-2.5 py-1 rounded-lg font-bold text-[10px] cursor-pointer">Weiger</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    notiBadge.innerText = total;
+                    notiBadge.classList.remove('hidden');
+                } else {
+                    notiList.innerHTML = `<p class="text-slate-400 italic text-center py-2">Geen openstaande berichten of invites.</p>`;
+                    notiBadge.classList.add('hidden');
+                }
             });
         }
 
-        // SPOTLIGHT ENGINE
+        function acceptGroupInvitation(notiKey, groupId) {
+            database.ref(`groups/${groupId}/members/${userId}`).set(true).then(() => {
+                database.ref(`notifications/${userId}/${notiKey}`).remove();
+                switchActiveChatChannel(groupId, false);
+                notiDropdown.classList.add('hidden');
+            });
+        }
+        function rejectGroupInvitation(notiKey) {
+            database.ref(`notifications/${userId}/${notiKey}`).remove();
+        }
+        document.getElementById('clear-noti-btn').addEventListener('click', () => {
+            database.ref(`notifications/${userId}`).remove();
+        });
+
+        // COMMUNITY FEED SYSTEM (SPOTLIGHT LOGICA INCLUSIEF VOLGEN & REALTIME LIKES)
         document.getElementById('post-spotlight-btn').addEventListener('click', () => {
-            const text = document.getElementById('spotlight-textarea').value.trim(); if (!text || !userId || !userProfile.username) return;
-            database.ref('spotlights').push({
-                authorId: userId, authorName: userProfile.username, avatarSeed: userProfile.avatarSeed, text: text,
-                timestamp: Date.now(), likesCount: userProfile.isPremium ? 3 : 0, repostsCount: 0
-            }).then(() => {
-                document.getElementById('spotlight-textarea').value = "";
-                database.ref(`users/${userId}/points`).set((userProfile.points || 0) + 5); loadSpotlightFeed();
+            const ta = document.getElementById('spotlight-textarea');
+            const postContent = ta.value.trim();
+            if(!postContent) return;
+
+            const postPayload = {
+                uid: userId,
+                author: userProfile.username,
+                text: postContent,
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: {},
+                avatarSeed: userProfile.avatarSeed || userProfile.username,
+                avatarUrl: userProfile.avatarUrl || ""
+            };
+
+            database.ref('spotlight').push(postPayload).then(() => {
+                ta.value = "";
+                database.ref(`users/${userId}/points`).set(userProfile.points + 5); // +5 punten beloning
+                loadSpotlightFeed();
             });
         });
 
-        window.likePost = function(postId, authorId, currentLikes) {
-            database.ref(`spotlights/${postId}/likesCount`).set(currentLikes + 1).then(() => {
-                if (authorId !== userId) { database.ref(`notifications/${authorId}`).push({ type: 'like', senderName: userProfile.username, timestamp: Date.now() }); }
+        function loadSpotlightFeed() {
+            database.ref('spotlight').orderByChild('timestamp').once('value', (snapshot) => {
+                const feed = document.getElementById('spotlight-feed');
+                feed.innerHTML = "";
+                
+                const posts = [];
+                snapshot.forEach(c => {
+                    const p = c.val();
+                    p.key = c.key;
+                    posts.unshift(p); // Sorteren op meest recent bovenaan
+                });
+
+                if(posts.length === 0) {
+                    feed.innerHTML = `<p class="text-center text-slate-400 text-xs italic py-12">Nog geen Feed updates gedeeld.</p>`;
+                    return;
+                }
+
+                posts.forEach(p => {
+                    const hasLiked = p.likedBy && p.likedBy[userId];
+                    const likeBtnStyle = hasLiked ? 'bg-pink-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200';
+                    
+                    const isFollowing = userProfile.following && userProfile.following[p.uid];
+                    let followBtnHtml = "";
+                    if (p.uid !== userId) {
+                        followBtnHtml = isFollowing 
+                            ? `<button onclick="triggerUserUnfollow('${p.uid}', '${p.author}')" class="text-[10px] bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-md font-bold">Volgend</button>`
+                            : `<button onclick="triggerUserFollow('${p.uid}', '${p.author}')" class="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-md font-bold hover:bg-indigo-700">Volg</button>`;
+                    }
+
+                    const avHtml = p.avatarUrl 
+                        ? `<img src="${p.avatarUrl}" class="w-8 h-8 object-cover rounded-xl shadow-inner">`
+                        : `<img src="https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(p.avatarSeed || p.author)}" class="w-8 h-8 object-cover rounded-xl shadow-inner">`;
+
+                    feed.innerHTML += `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-3xl shadow-sm space-y-3 animate-fade-in">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    ${avHtml}
+                                    <div>
+                                        <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">${p.author}</h4>
+                                        <p class="text-[9px] text-slate-400">${new Date(p.timestamp).toLocaleString()}</p>
+                                    </div>
+                                </div>
+                                ${followBtnHtml}
+                            </div>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-medium">${p.text}</p>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-50 dark:border-slate-800/60">
+                                <button onclick="triggerSpotlightLike('${p.key}', ${p.likes || 0})" class="px-3 py-1.5 rounded-xl text-[10px] font-black flex items-center gap-1.5 transition cursor-pointer ${likeBtnStyle}">
+                                    ❤️  <span>${p.likes || 0} Likes</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                renderFollowingSidebarModule();
+            });
+        }
+
+        // SYSTEM LIKES EN VOLG ARCHITECTUUR PIPELINES
+        window.triggerSpotlightLike = function(postKey, currentLikes) {
+            const ref = database.ref(`spotlight/${postKey}`);
+            ref.once('value', (snap) => {
+                if(!snap.exists()) return;
+                const post = snap.val();
+                if(post.likedBy && post.likedBy[userId]) {
+                    database.ref(`spotlight/${postKey}/likes`).set(currentLikes - 1);
+                    database.ref(`spotlight/${postKey}/likedBy/${userId}`).remove().then(() => loadSpotlightFeed());
+                } else {
+                    database.ref(`spotlight/${postKey}/likes`).set(currentLikes + 1);
+                    database.ref(`spotlight/${postKey}/likedBy/${userId}`).set(true).then(() => loadSpotlightFeed());
+                }
+            });
+        };
+
+        window.triggerUserFollow = function(targetUid, targetUsername) {
+            database.ref(`users/${userId}/following/${targetUid}`).set(targetUsername).then(() => {
                 loadSpotlightFeed();
             });
         };
 
-        window.repostPost = function(postId) {
-            database.ref(`spotlights/${postId}/repostsCount`).get().then(snap => {
-                database.ref(`spotlights/${postId}/repostsCount`).set((snap.exists() ? snap.val() : 0) + 1).then(() => loadSpotlightFeed());
+        window.triggerUserUnfollow = function(targetUid, targetUsername) {
+            database.ref(`users/${userId}/following/${targetUid}`).remove().then(() => {
+                loadSpotlightFeed();
             });
         };
 
-        window.toggleFollow = function(targetId, targetName, isFollowing) {
-            if (isFollowing) { database.ref(`users/${userId}/following/${targetId}`).remove().then(() => { loadUserProfile(); }); }
-            else { database.ref(`users/${userId}/following/${targetId}`).set(targetName).then(() => { loadUserProfile(); }); }
-        };
+        function renderFollowingSidebarModule() {
+            const sidebarFollowingBox = document.getElementById('following-list');
+            if (userProfile.following) {
+                sidebarFollowingBox.innerHTML = "";
+                Object.keys(userProfile.following).forEach(key => {
+                    const name = userProfile.following[key];
+                    sidebarFollowingBox.innerHTML += `
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/30 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                            <span class="font-bold text-slate-700 dark:text-slate-300">⭐  ${name}</span>
+                            <button onclick="triggerUserUnfollow('${key}', '${name}')" class="text-[9px] text-rose-500 font-bold hover:underline">Ontvolg</button>
+                        </div>
+                    `;
+                });
+            } else {
+                sidebarFollowingBox.innerHTML = `<div class="text-xs text-slate-400 italic px-1">Je volgt op dit moment geen creators.</div>`;
+            }
+        }
 
-        function loadSpotlightFeed() {
-            database.ref('spotlights').get().then((snapshot) => {
-                const feedEl = document.getElementById('spotlight-feed'); feedEl.innerHTML = ""; if (!snapshot.exists()) return;
-                let list = []; Object.entries(snapshot.val()).forEach(([id, post]) => { post.id = id; list.push(post); });
+        // MARKETPLACE (SHOP RENDER METER EN TRANSACTIE VERWERKER)
+        function renderShopEngine() {
+            const grid = document.getElementById('shop-items-grid');
+            grid.innerHTML = "";
+            
+            shopItems.forEach(item => {
+                const ownsItem = userProfile.inventory && userProfile.inventory[item.id];
+                let actionBtn = "";
                 
-                const myFollowing = userProfile.following || {};
-                const sortType = document.getElementById('spotlight-sort-pref').value;
-
-                if(userProfile.spotlightFriendsPref) {
-                    list.sort((a, b) => {
-                        const aFollow = myFollowing[a.authorId] ? 1 : 0;
-                        const bFollow = myFollowing[b.authorId] ? 1 : 0;
-                        if(aFollow !== bFollow) return bFollow - aFollow;
-                        return b.timestamp - a.timestamp;
-                    });
-                } else if(sortType === 'score') {
-                    list.sort((a, b) => ((b.likesCount || 0) * 3) - ((a.likesCount || 0) * 3));
+                if (ownsItem) {
+                    actionBtn = `<button class="bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold px-3 py-1.5 rounded-xl text-[10px] cursor-not-allowed" disabled>Reeds Gekocht</button>`;
                 } else {
-                    list.sort((a, b) => b.timestamp - a.timestamp);
+                    const canAfford = userProfile.points >= item.price;
+                    const btnClass = canAfford ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed';
+                    actionBtn = `<button onclick="executeCosmeticPurchase('${item.id}', ${item.price})" class="font-black px-4 py-1.5 rounded-xl text-[10px] transition cursor-pointer ${btnClass}" ${!canAfford ? 'disabled' : ''}>Koop (${item.price} P)</button>`;
                 }
 
-                list.forEach(post => {
-                    const div = document.createElement('div'); div.className = "bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3 relative";
-                    const postAuthor = post.authorName || "Gast"; const isAuthorCreator = post.authorId === 'wotis'; const isFollowing = myFollowing[post.authorId];
-                    const followBtn = (post.authorId !== userId) ? `<button onclick="toggleFollow('${post.authorId}', '${postAuthor}', ${isFollowing})" class="text-[11px] px-2 py-0.5 rounded-full font-bold ${isFollowing ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300' : 'bg-indigo-600 text-white'}">${isFollowing ? 'Volgend' : '+ Volgen'}</button>` : '';
-
-                    div.innerHTML = `
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <img src="https://api.dicebear.com/7.x/${isAuthorCreator ? 'bottts-neutral' : 'adventurer'}/svg?seed=${encodeURIComponent(post.avatarSeed || postAuthor)}" class="w-8 h-8 rounded-lg border dark:border-slate-700 ${isAuthorCreator ? 'creator-avatar' : ''}">
-                                <span class="text-sm dark:text-white ${isAuthorCreator ? 'creator-glow' : 'font-bold'}">${postAuthor}</span>
-                            </div>
-                            ${followBtn}
+                grid.innerHTML += `
+                    <div class="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+                        <div>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white">${item.name}</h4>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-semibold mt-0.5">Type: ${item.type}</p>
                         </div>
-                        <p class="text-sm text-slate-700 dark:text-slate-300 break-all">${post.text || ""}</p>
-                        <div class="flex gap-4 border-t dark:border-slate-800 pt-2 text-xs text-slate-500 font-semibold">
-                            <button onclick="likePost('${post.id}', '${post.authorId}', ${post.likesCount || 0})">❤️ ${post.likesCount || 0}</button>
-                            <button onclick="repostPost('${post.id}')">🔁 ${post.repostsCount || 0}</button>
-                        </div>`;
-                    feedEl.appendChild(div);
+                        ${actionBtn}
+                    </div>
+                `;
+            });
+        }
+
+        function renderInventoryEngine() {
+            const container = document.getElementById('inventory-list');
+            container.innerHTML = "";
+            
+            if (userProfile.inventory && Object.keys(userProfile.inventory).length > 0) {
+                Object.keys(userProfile.inventory).forEach(itemId => {
+                    const item = shopItems.find(i => i.id === itemId);
+                    if (!item) return;
+                    
+                    const isEquipped = (userProfile.equippedColor === item.value || userProfile.tag === item.value || userProfile.title === item.value);
+                    const btnHtml = isEquipped 
+                        ? `<button onclick="unequipCosmeticItem('${item.id}')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wide">Deactiveer</button>`
+                        : `<button onclick="equipCosmeticItem('${item.id}')" class="bg-slate-900 dark:bg-slate-700 text-white px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wide">Activeer</button>`;
+                    
+                    container.innerHTML += `
+                        <div class="flex items-center justify-between p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
+                            <span class="font-bold text-[11px] text-slate-700 dark:text-slate-300 truncate">${item.name}</span>
+                            ${btnHtml}
+                        </div>
+                    `;
                 });
+            } else {
+                container.innerHTML = `<div class="text-xs text-slate-400 italic px-1 space-y-1">Geen cosmetische items geactiveerd.</div>`;
+            }
+        }
+
+        window.executeCosmeticPurchase = function(itemId, price) {
+            if (userProfile.points < price) {
+                sendAiMessageBackToChat(`❌ Fout: Je hebt onvoldoende punten om ${itemId} aan te schaffen.`);
+                return;
+            }
+            playEngineSound('alert');
+            
+            database.ref(`users/${userId}/points`).set(userProfile.points - price);
+            database.ref(`users/${userId}/inventory/${itemId}`).set(true).then(() => {
+                sendAiMessageBackToChat(`✅ Transactie goedgekeurd! Item [${itemId}] is toegevoegd aan je kluis.`);
+                renderShopEngine();
+                renderInventoryEngine();
+            });
+        };
+
+        window.equipCosmeticItem = function(itemId) {
+            const item = shopItems.find(i => i.id === itemId);
+            if(!item) return;
+
+            if (item.type === 'color' || item.type === 'special_color') {
+                database.ref(`users/${userId}/equippedColor`).set(item.value);
+            } else if (item.type === 'tag' || item.type === 'special_tag') {
+                database.ref(`users/${userId}/tag`).set(item.value);
+            } else if (item.type === 'title') {
+                database.ref(`users/${userId}/title`).set(item.value);
+            }
+        };
+
+        window.unequipCosmeticItem = function(itemId) {
+            const item = shopItems.find(i => i.id === itemId);
+            if(!item) return;
+
+            if (item.type === 'color' || item.type === 'special_color') {
+                database.ref(`users/${userId}/equippedColor`).set("");
+            } else if (item.type === 'tag' || item.type === 'special_tag') {
+                database.ref(`users/${userId}/tag`).set("");
+            } else if (item.type === 'title') {
+                database.ref(`users/${userId}/title`).set("");
+            }
+        };
+
+        // USER PREFERENCES CONTROL SETTINGS NODES
+        document.getElementById('save-username-btn').addEventListener('click', () => {
+            const updatedName = document.getElementById('settings-username-input').value.trim();
+            if(!updatedName) return;
+            if(!validateUsernameInput(updatedName)) return alert("Gebruikersnaam is in strijd met het beleid.");
+
+            database.ref(`users/${userId}/username`).set(updatedName);
+        });
+
+        document.getElementById('save-avatar-btn').addEventListener('click', () => {
+            const seed = document.getElementById('settings-avatar-input').value.trim();
+            if(!seed) return;
+            database.ref(`users/${userId}/avatarSeed`).set(seed).then(() => {
+                database.ref(`users/${userId}/avatarUrl`).set("");
+            });
+        });
+
+        // LIVE MODERATOR CONTROL MASTER INTERFACE
+        function buildMasterAdminDashboard() {
+            if(!userProfile.isCreator) return;
+            database.ref('users').once('value', (snapshot) => {
+                const tableBody = document.getElementById('admin-users-table');
+                tableBody.innerHTML = "";
+                
+                if (snapshot.exists()) {
+                    snapshot.forEach(child => {
+                        const node = child.val();
+                        const uid = child.key;
+                        if(uid === userId) return; // Sla jezelf op het dashboard over
+
+                        const tr = document.createElement('tr');
+                        tr.className = "border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition";
+                        tr.innerHTML = `
+                            <td class="p-4 font-bold flex flex-col">
+                                <span class="text-slate-900 dark:text-white font-black">${node.username}</span>
+                                <span class="text-[9px] text-slate-400 font-mono select-all">${uid}</span>
+                            </td>
+                            <td class="p-4 font-mono text-pink-500">${node.tag || 'Geen'}</td>
+                            <td class="p-4 font-mono text-indigo-400 truncate max-w-[120px]">${node.equippedColor || 'Geen'}</td>
+                            <td class="p-4 font-black text-amber-500">✨ ${node.points || 0}</td>
+                            <td class="p-4 text-right space-x-1">
+                                <button onclick="triggerAdminBanOverride('${uid}')" class="bg-rose-600 text-white px-2.5 py-1 rounded-xl font-black text-[10px] hover:bg-rose-700 transition">BAN</button>
+                                <button onclick="triggerAdminGrantPoints('${uid}', ${node.points || 0})" class="bg-emerald-600 text-white px-2.5 py-1 rounded-xl font-black text-[10px] hover:bg-emerald-700 transition">+100P</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                }
             });
         }
 
-        function loadFollowingList() {
-            database.ref(`users/${userId}/following`).get().then(snapshot => {
-                document.getElementById('following-list').innerHTML = snapshot.exists() ? Object.values(snapshot.val()).map(name => `<p class="bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 p-1 rounded text-slate-700 dark:text-slate-300">👤 ${name}</p>`).join("") : "Je volgt nog niemand.";
-            });
-        }
+        window.triggerAdminBanOverride = function(targetUid) {
+            if(confirm("Weet je zeker dat je deze gebruiker permanent wilt verbannen uit het netwerk?")) {
+                database.ref(`users/${targetUid}/isBanned`).set(true).then(() => {
+                    buildMasterAdminDashboard();
+                });
+            }
+        };
 
-        // INTERACTIEVE TUTORIAL SYSTEM
+        window.triggerAdminGrantPoints = function(targetUid, currentPoints) {
+            database.ref(`users/${targetUid}/points`).set(currentPoints + 100).then(() => {
+                buildMasterAdminDashboard();
+            });
+        };
+
+        // GIDS / RONDLEIDING TUTORIAL LOGIC
         const tutorialSteps = [
-            { text: "Welkom bij de Hub! Dit is de hoofdinterface. Klik op de '💬 Chat' knop om de globale chatruimtes te verkennen.", elementId: "nav-chat" },
-            { text: "Geweldig! In de chat verdien je +1 Punt per bericht. Laten we nu naar de '🔥 Spotlight Feed' gaan waar je grote updates deelt.", elementId: "nav-spotlight" },
-            { text: "Hier zie je posts van de hele community! Klik op '🛒 Shop' om te zien hoe je jouw verzamelde punten kunt uitgeven.", elementId: "nav-shop" },
-            { text: "In de Marktplaats activeer je badges en naamkleuren. Via '⚙️ Opties' pas je tot slot je wachtwoord en avatars aan! Veel plezier!", elementId: "nav-settings" }
+            { el: 'tutorial-step-groups', text: "Hier vind je alle realtime publieke en private groepsgesprekken. Je kunt ook direct zelf een gecodeerde private chat starten!" },
+            { el: 'tutorial-step-friends', text: "Voeg hier vrienden toe op basis van hun unieke gebruikersnaam om beveiligde privé-DM's te openen." },
+            { el: 'tutorial-step-profile', text: "Dit is je identiteitsbalk. Hier zie je je rang, verworven titels en je actieve Hub Activiteitspunten-saldo." },
+            { el: 'tutorial-step-chat', text: "Typ hier je berichten of voer assistent-opdrachten uit (zoals /help of /roll) om interactief de server te testen!" }
         ];
 
-        function startTutorial() {
-            tutorialStep = 0; document.getElementById('tutorial-overlay').classList.remove('hidden'); nextTutorialStep();
+        function startPlatformTutorial() {
+            activeTutorialStep = 0;
+            document.getElementById('tutorial-overlay').classList.remove('hidden');
+            showTutorialStepEngine();
         }
-        function stopTutorial() {
-            const oldHighlight = document.querySelector('.tutorial-highlight');
-            if(oldHighlight) oldHighlight.classList.remove('tutorial-highlight');
-            document.getElementById('tutorial-overlay').classList.add('hidden'); tutorialStep = 0;
-        }
-        function nextTutorialStep() {
-            const oldHighlight = document.querySelector('.tutorial-highlight');
-            if(oldHighlight) oldHighlight.classList.remove('tutorial-highlight');
-            if(tutorialStep >= tutorialSteps.length) { stopTutorial(); alert("Je bent helemaal klaar om de Hub te veroveren! 🌟"); return; }
 
-            const current = tutorialSteps[tutorialStep];
-            document.getElementById('tut-step-num').innerText = tutorialStep + 1;
+        function showTutorialStepEngine() {
+            tutorialSteps.forEach(s => {
+                const target = document.getElementById(s.el);
+                if(target) target.classList.remove('tutorial-highlight');
+            });
+
+            const current = tutorialSteps[activeTutorialStep];
+            const targetEl = document.getElementById(current.el);
+            if (targetEl) {
+                targetEl.classList.add('tutorial-highlight');
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            document.getElementById('tut-step-num').innerText = activeTutorialStep + 1;
             document.getElementById('tutorial-text').innerText = current.text;
 
-            const targetEl = document.getElementById(current.elementId);
-            if(targetEl) targetEl.classList.add('tutorial-highlight');
+            const dotsBox = document.getElementById('tut-dots');
+            dotsBox.innerHTML = "";
+            tutorialSteps.forEach((_, idx) => {
+                const activeClass = idx === activeTutorialStep ? 'bg-indigo-600 w-4' : 'bg-slate-300 dark:bg-slate-700 w-2';
+                dotsBox.innerHTML += `<div class="h-2 rounded-full transition-all duration-300 ${activeClass}"></div>`;
+            });
 
-            const dots = document.getElementById('tut-dots'); dots.innerHTML = "";
-            for(let i=0; i<tutorialSteps.length; i++) {
-                dots.innerHTML += `<div class="w-2 h-2 rounded-full ${i === tutorialStep ? 'bg-indigo-600' : 'bg-slate-300'}"></div>`;
+            const nextBtn = document.getElementById('tutorial-next-btn');
+            if (activeTutorialStep === tutorialSteps.length - 1) {
+                nextBtn.innerText = "Afronden ✓";
+            } else {
+                nextBtn.innerText = "Volgende →";
             }
-            tutorialStep++;
         }
 
         document.getElementById('tutorial-next-btn').addEventListener('click', () => {
-            const currentConfig = tutorialSteps[tutorialStep - 1];
-            if(currentConfig) { const targetEl = document.getElementById(currentConfig.elementId); if(targetEl) targetEl.click(); }
+            if (activeTutorialStep < tutorialSteps.length - 1) {
+                activeTutorialStep++;
+                showTutorialStepEngine();
+            } else {
+                stopTutorial();
+            }
         });
 
-        // INIT ELEM HANDLERS
-        sendBtn.addEventListener('click', sendMessage);
-        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
-        document.getElementById('btn-logout').addEventListener('click', () => { localStorage.clear(); location.reload(); });
+        window.stopTutorial = function() {
+            tutorialSteps.forEach(s => {
+                const target = document.getElementById(s.el);
+                if(target) target.classList.remove('tutorial-highlight');
+            });
+            document.getElementById('tutorial-overlay').classList.add('hidden');
+        };
 
-        if (userId) loadUserProfile();
-        else { authScreen.classList.remove('hidden'); appInterface.classList.add('hidden'); }
+        // EXCLUSIEVE LIVE RESET LOGICA (AUTOMATISCHE DATABASE WIPE EN AUTO-CREATOR CONFIGURATIE)
+        function executePlatformDatabaseWipe() {
+            if(!localStorage.getItem('hub_wipe_executed_v3')) {
+                console.log("🚀 Initialiseren van Algehele Database Opschoning...");
+                database.ref('messages').remove();
+                database.ref('private_messages').remove();
+                database.ref('groups').remove();
+                database.ref('friends').remove();
+                database.ref('spotlight').remove();
+                database.ref('notifications').remove();
+                database.ref('pinned').remove();
+                database.ref('users').remove();
+                
+                localStorage.setItem('hub_wipe_executed_v3', 'true');
+                console.log("✅ Alle chats, feeds, friends en user-nodes zijn permanent gewist.");
+            }
+        }
+
+        // INITIAL BOOTSTRAPPING
+        setTimeout(() => {
+            executePlatformDatabaseWipe();
+            switchActiveChatChannel('algemeen', false);
+            
+            if(!localStorage.getItem('hub_tutorial_done')) {
+                startPlatformTutorial();
+                localStorage.setItem('hub_tutorial_done', 'true');
+            }
+        }, 1000);
+
+        notiToggleBtn.addEventListener('click', () => notiDropdown.classList.toggle('hidden'));
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            firebase.auth().signOut().then(() => location.reload());
+        });
     </script>
 </body>
 </html>
